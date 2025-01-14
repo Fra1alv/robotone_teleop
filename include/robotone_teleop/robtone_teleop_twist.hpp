@@ -12,7 +12,7 @@ class RobotoneTeleopTwist : public rclcpp::Node
 
 {
 public:
-  RobotoneTeleopTwist(const std::string& name);
+  RobotoneTeleopTwist(const std::string & name);
   ~RobotoneTeleopTwist();
 };
 
