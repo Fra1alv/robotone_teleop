@@ -22,6 +22,27 @@
  * @brief
  *
  */
-#include "robtone_teleop_twist.hpp"
 
-robotone::teleop::RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name) {}
+#include "robotone_teleop/robtone_teleop_twist.hpp"
+
+using namespace robotone::teleop;
+
+RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
+    : rclcpp::Node(name, rclcpp::NodeOptions().use_intra_process_comms(true))
+{
+  RCLCPP_INFO(this->get_logger(), "Initializing RobotOne - RobotOne Teleop Node ...");
+
+  // Declare the parameters with no value
+  this->declare_parameter("topic_name", rclcpp::PARAMETER_STRING);
+  this->declare_parameter("debug", rclcpp::PARAMETER_BOOL);
+  this->declare_parameter("has_enable_button", rclcpp::PARAMETER_BOOL);
+  this->declare_parameter("enable_button", rclcpp::PARAMETER_BOOL);
+  this->declare_parameter("enable_high_speed", rclcpp::PARAMETER_BOOL);
+  this->declare_parameter("publish_stamped_twist", rclcpp::PARAMETER_BOOL);
+  this->declare_parameter("frame_name", rclcpp::PARAMETER_STRING);
+
+  //TODO finish parameters definition
+  // For map type parameter we need to declare default values
+  this->declare_parameter("linear_axis", default_linear_map);
+  this->declare_parameter("angular_axis", default_angular_map);
+}
