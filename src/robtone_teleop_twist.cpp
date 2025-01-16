@@ -17,8 +17,8 @@
  * along with [Project Name].  If not, see <http://www.gnu.org/licenses/>.
  *
  * @file robtone_teleop_twist.cpp
- * @version 0.0.1
- * @date 2025-01-15
+ * @version 0.0.0-alpha.1
+ * @date 2025-01-16
  * @brief
  *
  */
@@ -51,17 +51,25 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   this->declare_parameter("scale_angular_high", scale_default_angular_high);
 
   // Get the value of "topic_name"
-  if (this->get_parameter("topic_name", config_.topic_name)) {
-    if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
+  if (this->get_parameter("topic_name", config_.topic_name))
+  {
+    if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING)
+    {
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.debug.get_value<bool>() == true, "Topic name is : %s",
         config_.topic_name.as_string().c_str());
-    } else if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET) {
+    }
+    else if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET)
+    {
       RCLCPP_ERROR(this->get_logger(), "Parameter 'topic_name' is not set");
-    } else if (config_.topic_name.get_value<std::string>().empty()) {
+    }
+    else if (config_.topic_name.get_value<std::string>().empty())
+    {
       RCLCPP_ERROR(this->get_logger(), "Parameter topic name is empty");
     }
-  } else {
+  }
+  else
+  {
     RCLCPP_ERROR(this->get_logger(), " Failed to get parameter 'topic_name'");
   }
 
@@ -77,7 +85,8 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     config_.enable_button.value_to_string().c_str());
 
   // Set the enable_button to 0
-  if (config_.enable_button.get_value<int>() < 0) {
+  if (config_.enable_button.get_value<int>() < 0)
+  {
     int zero_ = 0;
     std::vector<rclcpp::Parameter> parameter;
     parameter.push_back(rclcpp::Parameter("enable_button", zero_));
@@ -91,10 +100,26 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     config_.enable_button.value_to_string().c_str());
 
   // Set the enable_button to 0
-  if (config_.enable_button.get_value<int>() < 0) {
+  if (config_.enable_button.get_value<int>() < 0)
+  {
     int zero_ = 0;
     std::vector<rclcpp::Parameter> parameter;
     parameter.push_back(rclcpp::Parameter("enable_button", zero_));
+    this->set_parameters(parameter);
+  }
+
+  // Verify the configuration the enable_high_button
+  RCLCPP_INFO_EXPRESSION(
+    this->get_logger(), config_.enable_high_speed.get_value<int>() < 0,
+    "Enable high speed button set wrong value (%s), it is going to be set to 1",
+    config_.enable_high_speed.value_to_string().c_str());
+
+  // Set the enable_button to 1
+  if (config_.enable_high_speed.get_value<int>() < 0)
+  {
+    int one_ = 1;
+    std::vector<rclcpp::Parameter> parameter;
+    parameter.push_back(rclcpp::Parameter("enable_high_speed", one_));
     this->set_parameters(parameter);
   }
 

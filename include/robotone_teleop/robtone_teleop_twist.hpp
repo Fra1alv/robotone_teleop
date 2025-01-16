@@ -17,8 +17,8 @@
  * along with [Project Name].  If not, see <http://www.gnu.org/licenses/>.
  *
  * @file robtone_teleop_twist.hpp
- * @version 0.0.1
- * @date 2025-01-15
+ * @version 0.0.0-alpha.1
+ * @date 2025-01-16
  * @brief
  *
  */
@@ -33,10 +33,8 @@
  * @brief Group for teleop-related methods
  *
  */
-namespace robotone
-{
-namespace teleop
-{
+namespace robotone {
+namespace teleop {
 /**
  * @brief Class to implement of a joy message to velocity message
  *
@@ -44,13 +42,13 @@ namespace teleop
 class RobotoneTeleopTwist : public rclcpp::Node
 
 {
-public:
+ public:
   /**
    * @brief Construct a new Robotone Teleop Twist object
    *
    * @param name
    */
-  RobotoneTeleopTwist(const std::string & name);
+  RobotoneTeleopTwist(const std::string& name);
 
   /**
    * @brief Destroy the Robotone Teleop Twist object
@@ -59,17 +57,21 @@ public:
    */
   ~RobotoneTeleopTwist();
 
-public:
-  struct Config
-  {
-    rclcpp::Parameter topic_name;         ///< Name of the topic to publish joystick data.
-    rclcpp::Parameter debug;              ///< Debug flag.
-    rclcpp::Parameter has_enable_button;  ///< whater it has the enable button for allowing movement
-    rclcpp::Parameter enable_button;      ///< Joystick button to allow movement
-    rclcpp::Parameter enable_high_speed;  ///< Joystick button to allow high speed movement
+ public:
+  struct Config {
     rclcpp::Parameter
-      publish_stamped_twist;  ///< Publish geometry_msgs/msg/TwistStamped for command velocity messages
-    rclcpp::Parameter frame_name;  ///< Frame name used for the header of TwistStamped messages.
+        topic_name;           ///< Name of the topic to publish joystick data.
+    rclcpp::Parameter debug;  ///< Debug flag.
+    rclcpp::Parameter has_enable_button;  ///< whater it has the enable button
+                                          ///< for allowing movement
+    rclcpp::Parameter enable_button;      ///< Joystick button to allow movement
+    rclcpp::Parameter
+        enable_high_speed;  ///< Joystick button to allow high speed movement
+    rclcpp::Parameter
+        publish_stamped_twist;  ///< Publish geometry_msgs/msg/TwistStamped for
+                                ///< command velocity messages
+    rclcpp::Parameter frame_name;  ///< Frame name used for the header of
+                                   ///< TwistStamped messages.
     rclcpp::Parameter axis_linear;
     rclcpp::Parameter axis_angular;
     rclcpp::Parameter linear_scale;
@@ -78,41 +80,41 @@ public:
     rclcpp::Parameter angular_high_speed_scale;
   };
 
-private:
+ private:
   std::map<std::string, int64_t> default_linear_map{
-    {"x", 5L},
-    {"y", -1L},
-    {"z", -1L},
+      {"x", 5L},
+      {"y", -1L},
+      {"z", -1L},
   };
 
   std::map<std::string, int64_t> default_angular_map{
-    {"yaw", 2L},
-    {"pitch", -1L},
-    {"roll", -1L},
+      {"yaw", 2L},
+      {"pitch", -1L},
+      {"roll", -1L},
   };
 
   std::map<std::string, int64_t> scale_default_linear_map{
-    {"x", 1.0},
-    {"y", 0.0},
-    {"z", 0.0},
+      {"x", 1.0},
+      {"y", 0.0},
+      {"z", 0.0},
   };
 
   std::map<std::string, int64_t> scale_default_linear_high{
-    {"x", 0.5},
-    {"y", 0.0},
-    {"z", 0.0},
+      {"x", 0.5},
+      {"y", 0.0},
+      {"z", 0.0},
   };
 
   std::map<std::string, int64_t> scale_default_angular{
-    {"yaw", 0.5},
-    {"pitch", 0.0},
-    {"roll", 0.0},
+      {"yaw", 0.5},
+      {"pitch", 0.0},
+      {"roll", 0.0},
   };
 
   std::map<std::string, int64_t> scale_default_angular_high{
-    {"x", 1.0},
-    {"y", 0.0},
-    {"z", 0.0},
+      {"x", 1.0},
+      {"y", 0.0},
+      {"z", 0.0},
   };
 
   OnSetParametersCallbackHandle::SharedPtr callback_handle;
