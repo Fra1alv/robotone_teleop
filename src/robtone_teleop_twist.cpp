@@ -28,7 +28,7 @@
 using namespace robotone::teleop;
 
 RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
-    : rclcpp::Node(name, rclcpp::NodeOptions().use_intra_process_comms(true))
+: rclcpp::Node(name, rclcpp::NodeOptions().use_intra_process_comms(true))
 {
   RCLCPP_INFO(this->get_logger(), "Initializing RobotOne - RobotOne Teleop Twist Node ...");
 
@@ -51,25 +51,17 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   this->declare_parameter("scale_angular_high", scale_default_angular_high);
 
   // Get the value of "topic_name"
-  if (this->get_parameter("topic_name", config_.topic_name))
-  {
-    if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING)
-    {
+  if (this->get_parameter("topic_name", config_.topic_name)) {
+    if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.debug.get_value<bool>() == true, "Topic name is : %s",
         config_.topic_name.as_string().c_str());
-    }
-    else if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET)
-    {
+    } else if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET) {
       RCLCPP_ERROR(this->get_logger(), "Parameter 'topic_name' is not set");
-    }
-    else if (config_.topic_name.get_value<std::string>().empty())
-    {
+    } else if (config_.topic_name.get_value<std::string>().empty()) {
       RCLCPP_ERROR(this->get_logger(), "Parameter topic name is empty");
     }
-  }
-  else
-  {
+  } else {
     RCLCPP_ERROR(this->get_logger(), " Failed to get parameter 'topic_name'");
   }
 
@@ -85,8 +77,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     config_.enable_button.value_to_string().c_str());
 
   // Set the enable_button to 0
-  if (config_.enable_button.get_value<int>() < 0)
-  {
+  if (config_.enable_button.get_value<int>() < 0) {
     int zero_ = 0;
     std::vector<rclcpp::Parameter> parameter;
     parameter.push_back(rclcpp::Parameter("enable_button", zero_));
@@ -100,8 +91,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     config_.enable_button.value_to_string().c_str());
 
   // Set the enable_button to 0
-  if (config_.enable_button.get_value<int>() < 0)
-  {
+  if (config_.enable_button.get_value<int>() < 0) {
     int zero_ = 0;
     std::vector<rclcpp::Parameter> parameter;
     parameter.push_back(rclcpp::Parameter("enable_button", zero_));
@@ -115,8 +105,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     config_.enable_high_speed.value_to_string().c_str());
 
   // Set the enable_button to 1
-  if (config_.enable_high_speed.get_value<int>() < 0)
-  {
+  if (config_.enable_high_speed.get_value<int>() < 0) {
     int one_ = 1;
     std::vector<rclcpp::Parameter> parameter;
     parameter.push_back(rclcpp::Parameter("enable_high_speed", one_));
