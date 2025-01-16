@@ -1,26 +1,26 @@
 /**
  * Copyright (C) 2025 A. Freire
- * 
+ *
  * This file is part of RobotOne
- * 
+ *
  * RobotOne is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * RobotOne is distributed in the hope that it will be useful
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with [Project Name].  If not, see <http://www.gnu.org/licenses/>.
- * 
+ *
  * @file robtone_teleop_twist.hpp
  * @version 0.0.1
  * @date 2025-01-15
- * @brief 
- * 
+ * @brief
+ *
  */
 
 #ifndef ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
@@ -31,7 +31,7 @@
 /**
  * @defgroup teleop_methods Teleop Methods
  * @brief Group for teleop-related methods
- * 
+ *
  */
 namespace robotone
 {
@@ -39,7 +39,7 @@ namespace teleop
 {
 /**
  * @brief Class to implement of a joy message to velocity message
- * 
+ *
  */
 class RobotoneTeleopTwist : public rclcpp::Node
 
@@ -47,14 +47,14 @@ class RobotoneTeleopTwist : public rclcpp::Node
 public:
   /**
    * @brief Construct a new Robotone Teleop Twist object
-   * 
-   * @param name 
+   *
+   * @param name
    */
   RobotoneTeleopTwist(const std::string & name);
 
   /**
    * @brief Destroy the Robotone Teleop Twist object
-   * 
+   *
    * @param none
    */
   ~RobotoneTeleopTwist();
@@ -91,7 +91,33 @@ private:
     {"roll", -1L},
   };
 
+  std::map<std::string, int64_t> scale_default_linear_map{
+    {"x", 1.0},
+    {"y", 0.0},
+    {"z", 0.0},
+  };
+
+  std::map<std::string, int64_t> scale_default_linear_high{
+    {"x", 0.5},
+    {"y", 0.0},
+    {"z", 0.0},
+  };
+
+  std::map<std::string, int64_t> scale_default_angular{
+    {"yaw", 0.5},
+    {"pitch", 0.0},
+    {"roll", 0.0},
+  };
+
+  std::map<std::string, int64_t> scale_default_angular_high{
+    {"x", 1.0},
+    {"y", 0.0},
+    {"z", 0.0},
+  };
+
   OnSetParametersCallbackHandle::SharedPtr callback_handle;
+
+  Config config_;  //< Configuration object to store parameters.
 };
 
 }  // end namespace teleop
