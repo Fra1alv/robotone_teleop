@@ -33,6 +33,14 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 {
   RCLCPP_INFO(this->get_logger(), "Initializing RobotOne - RobotOne Teleop Twist Node ...");
 
+  //TASK : Verify the parameters configuration on config.ymal
+  //    [x] - declare parameter topic_name
+  //    [x] - declare parameter debug
+  //    [x] - declare parameter has_enable_button
+  //    [x] - declare parameter enable_button
+  //    [x] - declare parameter enable_high_speed
+  //    [ ] - declare parameter publish_stamped_twist
+  //    [ ] - declare parameter frame_name
   // Declare the parameters with no value
   this->declare_parameter("topic_name", rclcpp::PARAMETER_STRING);
   this->declare_parameter("debug", rclcpp::PARAMETER_BOOL);
@@ -42,7 +50,6 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   this->declare_parameter("publish_stamped_twist", rclcpp::PARAMETER_BOOL);
   this->declare_parameter("frame_name", rclcpp::PARAMETER_STRING);
 
-  //TODO finish parameters definition
   // For map type parameter we need to declare default values
   this->declare_parameter("linear_axis", default_linear_map);
   this->declare_parameter("angular_axis", default_angular_map);
@@ -72,20 +79,6 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     "Has an enable button set: %s", config_.has_enable_button.value_to_string().c_str());
 
   // Verify the configuration the enable button
-  RCLCPP_INFO_EXPRESSION(
-    this->get_logger(), config_.enable_button.get_value<int>() < 0,
-    "Enable button set wrong value (%s), it is going to be set to 0",
-    config_.enable_button.value_to_string().c_str());
-
-  // Set the enable_button to 0
-  if (config_.enable_button.get_value<int>() < 0) {
-    int zero_ = 0;
-    std::vector<rclcpp::Parameter> parameter;
-    parameter.push_back(rclcpp::Parameter("enable_button", zero_));
-    this->set_parameters(parameter);
-  }
-
-  // Verify the configuration the enable_button
   RCLCPP_INFO_EXPRESSION(
     this->get_logger(), config_.enable_button.get_value<int>() < 0,
     "Enable button set wrong value (%s), it is going to be set to 0",

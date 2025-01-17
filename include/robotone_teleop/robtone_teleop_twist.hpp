@@ -14,7 +14,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with [Project Name].  If not, see <http://www.gnu.org/licenses/>.
+ * along with RobotOne. If not, see <http://www.gnu.org/licenses/>.
  *
  * @file robtone_teleop_twist.hpp
  * @version 0.0.1
