@@ -17,8 +17,9 @@
  * along with [Project Name].  If not, see <http://www.gnu.org/licenses/>.
  *
  * @file robtone_teleop_twist.hpp
- * @version 0.0.0-alpha.1
+ * @version 0.0.1
  * @date 2025-01-16
+ * @note No notes add by developer
  * @brief
  *
  */
@@ -62,19 +63,16 @@ public:
 public:
   struct Config
   {
-    rclcpp::Parameter
-      topic_name;             ///< Name of the topic to publish joystick data.
-    rclcpp::Parameter debug;  ///< Debug flag.
-    rclcpp::Parameter has_enable_button;  ///< whater it has the enable button
-                                          ///< for allowing movement
-    rclcpp::Parameter enable_button;      ///< Joystick button to allow movement
-    rclcpp::Parameter
-      enable_high_speed;    ///< Joystick button to allow high speed movement
-    rclcpp::Parameter
-      publish_stamped_twist;    ///< Publish geometry_msgs/msg/TwistStamped for
-                                ///< command velocity messages
-    rclcpp::Parameter frame_name;  ///< Frame name used for the header of
-                                   ///< TwistStamped messages.
+    rclcpp::Parameter topic_name;             ///< Name of the topic to publish joystick data.
+    rclcpp::Parameter debug;                  ///< Debug flag.
+    rclcpp::Parameter has_enable_button;      ///< whater it has the enable button
+                                              ///< for allowing movement
+    rclcpp::Parameter enable_button;          ///< Joystick button to allow movement
+    rclcpp::Parameter enable_high_speed;      ///< Joystick button to allow high speed movement
+    rclcpp::Parameter publish_stamped_twist;  ///< Publish geometry_msgs/msg/TwistStamped for
+                                              ///< command velocity messages
+    rclcpp::Parameter frame_name;             ///< Frame name used for the header of
+                                              ///< TwistStamped messages.
     rclcpp::Parameter axis_linear;
     rclcpp::Parameter axis_angular;
     rclcpp::Parameter linear_scale;
