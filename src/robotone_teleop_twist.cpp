@@ -34,7 +34,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   RCLCPP_INFO(this->get_logger(), "Initializing RobotOne - RobotOne Teleop Twist Node ...");
 
   //TASK  [] validate subscription_name
-  //      [] Create a debug info for runtime
+
   // Declare the parameters with no value
   this->declare_parameter("topic_name", rclcpp::PARAMETER_STRING);
   this->declare_parameter("subscription_name", rclcpp::PARAMETER_STRING);
