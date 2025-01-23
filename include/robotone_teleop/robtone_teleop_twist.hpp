@@ -27,7 +27,11 @@
 #ifndef ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
 #define ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
 
+#include <teleop_twist_joy/teleop_twist_joy_export.h>
+
+#include <geometry_msgs/msg/twist.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <sensor_msgs/msg/joy.hpp>
 
 /**
  * @defgroup teleop_methods Teleop Methods
@@ -63,22 +67,21 @@ public:
 public:
   struct Config
   {
-    rclcpp::Parameter topic_name;             ///< Name of the topic to publish joystick data.
-    rclcpp::Parameter debug;                  ///< Debug flag.
-    rclcpp::Parameter has_enable_button;      ///< whater it has the enable button
-                                              ///< for allowing movement
-    rclcpp::Parameter enable_button;          ///< Joystick button to allow movement
-    rclcpp::Parameter enable_high_speed;      ///< Joystick button to allow high speed movement
+    rclcpp::Parameter topic_name;         ///< Name of the topic to publish command velocity data.
+    rclcpp::Parameter Subscription_name;  ///< Nome of the topic to subscribe joy data.
+    rclcpp::Parameter debug;              ///< Debug flag.
+    rclcpp::Parameter enable_button;      ///< Joystick button to allow movement
+    rclcpp::Parameter enable_high_speed;  ///< Joystick button to allow high speed movement
     rclcpp::Parameter publish_stamped_twist;  ///< Publish geometry_msgs/msg/TwistStamped for
                                               ///< command velocity messages
     rclcpp::Parameter frame_name;             ///< Frame name used for the header of
                                               ///< TwistStamped messages.
-    rclcpp::Parameter axis_linear;
-    rclcpp::Parameter axis_angular;
-    rclcpp::Parameter linear_scale;
-    rclcpp::Parameter leaner_high_speed_scale;
-    rclcpp::Parameter angular_scale;
-    rclcpp::Parameter angular_high_speed_scale;
+    std::map<std::string, int64_t> linear_axis;
+    std::map<std::string, int64_t> angular_axis;
+    std::map<std::string, double> linear_scale;
+    std::map<std::string, double> linear_high_speed_scale;
+    std::map<std::string, double> angular_scale;
+    std::map<std::string, double> angular_high_speed_scale;
   };
 
 private:
@@ -94,31 +97,76 @@ private:
     {"roll", -1L},
   };
 
-  std::map<std::string, int64_t> scale_default_linear_map{
+  std::map<std::string, double> scale_default_linear_map{
     {"x", 1.0},
     {"y", 0.0},
     {"z", 0.0},
   };
 
-  std::map<std::string, int64_t> scale_default_linear_high{
+  std::map<std::string, double> scale_default_linear_high{
     {"x", 0.5},
     {"y", 0.0},
     {"z", 0.0},
   };
 
-  std::map<std::string, int64_t> scale_default_angular{
+  std::map<std::string, double> scale_default_angular{
     {"yaw", 0.5},
     {"pitch", 0.0},
     {"roll", 0.0},
   };
 
-  std::map<std::string, int64_t> scale_default_angular_high{
+  std::map<std::string, double> scale_default_angular_high{
     {"x", 1.0},
     {"y", 0.0},
     {"z", 0.0},
   };
 
-  OnSetParametersCallbackHandle::SharedPtr callback_handle;
+protected:
+  /**
+   * @brief 
+   * 
+   * @param joy 
+   * @return double 
+   */
+  double CalculateVelocity(
+    const sensor_msgs::msg::Joy::SharedPtr & joy_msg,
+    const std::map<std::string, int64_t> & axis_map,
+    const std::map<std::string, double> & scale_map, const std::string & fieldname);
+
+  /**
+   * @brief 
+   * 
+   * @param joy 
+   */
+  void JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr & joy_msg);
+
+  /**
+   * @brief 
+   * 
+   * @param which_map 
+   */
+  void PubCmdVelMsg(const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool in_msg_valid);
+
+  /**
+   * @brief 
+   * 
+   * @param joy 
+   * @param which_map 
+   * @param cmd_vel_msg 
+   */
+  void FillCmdVelMsg(
+    const sensor_msgs::msg::Joy::SharedPtr & joy, const std::string & which_map,
+    geometry_msgs::msg::Twist * cmd_vel_msg);
+
+private:
+  //TODO Setup dynamic parameters change
+  OnSetParametersCallbackHandle::SharedPtr callback_handle_;
+
+  //Define cmd vel publisher
+  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_vel_pub_;
+
+  // Define joy subscriber
+  rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_sub_;
 
   Config config_;  //< Configuration object to store parameters.
 };
