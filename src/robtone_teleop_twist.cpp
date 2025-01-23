@@ -24,7 +24,7 @@
  *
  */
 
-#include <msg/twist.hpp>>
+#include <msg/twist.hpp>
 
 #include "robotone_teleop/robtone_teleop_twist.hpp"
 
@@ -138,7 +138,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 
 /**
  * @brief Destroy the Robotone Teleop Twist:: Robotone Teleop Twist object
- * 
+ *
  */
 RobotoneTeleopTwist::~RobotoneTeleopTwist()
 {
@@ -146,13 +146,13 @@ RobotoneTeleopTwist::~RobotoneTeleopTwist()
 }
 
 /**
- * @brief 
- * 
- * @param joy 
- * @param axis_map 
- * @param scale_map 
- * @param fieldname 
- * @return double 
+ * @brief
+ *
+ * @param joy
+ * @param axis_map
+ * @param scale_map
+ * @param fieldname
+ * @return double
  */
 double CalculateVelocity(
   const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const std::map<std::string, int64_t> & axis_map,
@@ -169,21 +169,21 @@ double CalculateVelocity(
 }
 
 /**
- * @brief 
- * 
- * @param joy_msg 
- * @param is_msg_valid 
+ * @brief
+ *
+ * @param joy_msg
+ * @param is_msg_valid
  */
 void RobotoneTeleopTwist::PubCmdVelMsg(
   const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool is_msg_valid)
 {
   auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
-  const auto & linear_scale = config_.enable_high_speed.get_value<bool>()
-                                ? config_.linear_high_speed_scale
-                                : config_.linear_scale;
-  const auto & angular_scale = config_.enable_high_speed.get_value<bool>()
-                                 ? config_.angular_high_speed_scale
-                                 : config_.angular_scale;
+  const auto & linear_scale = config_.enable_high_speed.get_value<bool>() ?
+    config_.linear_high_speed_scale :
+    config_.linear_scale;
+  const auto & angular_scale = config_.enable_high_speed.get_value<bool>() ?
+    config_.angular_high_speed_scale :
+    config_.angular_scale;
 
   if (is_msg_valid && joy_msg->buttons[config_.enable_button.get_value<int>()]) {
     // Calculate linear velocities
@@ -210,16 +210,16 @@ void RobotoneTeleopTwist::PubCmdVelMsg(
   cmd_vel_pub_->publish(std::move(cmd_vel_msg));
 }
 
-/** 
- * @brief 
- * 
- * @param joy_msg 
+/**
+ * @brief
+ *
+ * @param joy_msg
  */
 void RobotoneTeleopTwist::JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr & joy_msg)
 {
   bool is_msg_valid =
     (joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>()) &&
-     joy_msg->buttons[config_.enable_button.get_value<int>()]);
+    joy_msg->buttons[config_.enable_button.get_value<int>()]);
 
   if (!is_msg_valid) {
     RCLCPP_WARN(rclcpp::get_logger("JoyCallBack"), "Invalid joystick message received.");

@@ -123,10 +123,10 @@ private:
 
 protected:
   /**
-   * @brief 
-   * 
-   * @param joy 
-   * @return double 
+   * @brief
+   *
+   * @param joy
+   * @return double
    */
   double CalculateVelocity(
     const sensor_msgs::msg::Joy::SharedPtr & joy_msg,
@@ -134,25 +134,25 @@ protected:
     const std::map<std::string, double> & scale_map, const std::string & fieldname);
 
   /**
-   * @brief 
-   * 
-   * @param joy 
+   * @brief
+   *
+   * @param joy
    */
   void JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr & joy_msg);
 
   /**
-   * @brief 
-   * 
-   * @param which_map 
+   * @brief
+   *
+   * @param which_map
    */
   void PubCmdVelMsg(const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool in_msg_valid);
 
   /**
-   * @brief 
-   * 
-   * @param joy 
-   * @param which_map 
-   * @param cmd_vel_msg 
+   * @brief
+   *
+   * @param joy
+   * @param which_map
+   * @param cmd_vel_msg
    */
   void FillCmdVelMsg(
     const sensor_msgs::msg::Joy::SharedPtr & joy, const std::string & which_map,
