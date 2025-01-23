@@ -27,8 +27,6 @@
 #ifndef ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
 #define ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
 
-#include <teleop_twist_joy/teleop_twist_joy_export.h>
-
 #include <geometry_msgs/msg/twist.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joy.hpp>
@@ -68,14 +66,14 @@ public:
   struct Config
   {
     rclcpp::Parameter topic_name;         ///< Name of the topic to publish command velocity data.
-    rclcpp::Parameter Subscription_name;  ///< Nome of the topic to subscribe joy data.
+    rclcpp::Parameter subscription_name;  ///< Nome of the topic to subscribe joy data.
     rclcpp::Parameter debug;              ///< Debug flag.
     rclcpp::Parameter enable_button;      ///< Joystick button to allow movement
-    rclcpp::Parameter enable_high_speed;  ///< Joystick button to allow high speed movement
-    rclcpp::Parameter publish_stamped_twist;  ///< Publish geometry_msgs/msg/TwistStamped for
-                                              ///< command velocity messages
-    rclcpp::Parameter frame_name;             ///< Frame name used for the header of
-                                              ///< TwistStamped messages.
+    rclcpp::Parameter enable_high_speed_button;  ///< Joystick button to allow high speed movement
+    rclcpp::Parameter publish_stamped_twist;     ///< Publish geometry_msgs/msg/TwistStamped for
+                                                 ///< command velocity messages
+    rclcpp::Parameter frame_name;                ///< Frame name used for the header of
+                                                 ///< TwistStamped messages.
     std::map<std::string, int64_t> linear_axis;
     std::map<std::string, int64_t> angular_axis;
     std::map<std::string, double> linear_scale;
@@ -129,8 +127,7 @@ protected:
    * @return double
    */
   double CalculateVelocity(
-    const sensor_msgs::msg::Joy::SharedPtr & joy_msg,
-    const std::map<std::string, int64_t> & axis_map,
+    const sensor_msgs::msg::Joy::SharedPtr joy_msg, const std::map<std::string, int64_t> & axis_map,
     const std::map<std::string, double> & scale_map, const std::string & fieldname);
 
   /**
@@ -138,7 +135,7 @@ protected:
    *
    * @param joy
    */
-  void JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr & joy_msg);
+  void JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy_msg);
 
   /**
    * @brief

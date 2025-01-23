@@ -23,6 +23,9 @@
  * @brief
  *
  */
+
+#include <rclcpp/rclcpp.hpp>
+
 #include "robotone_teleop/robtone_teleop_twist.hpp"
 
 int main(int argc, char * argv[])
