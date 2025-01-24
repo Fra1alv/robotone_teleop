@@ -4,17 +4,19 @@ robotone_teleop_node:
     subscription_name: /robotone_joystick
     debug: true
     has_enable_button: True
-    enable_button: 1
-    enable_high_speed_button: 2
+    enable_button: 2
+    enable_high_speed_button: 5
     publish_stamped_twist: True
     frame_name: "robotone_teleop_node"
-    axis_linear: # Left thumb stick vertical
+    linear_axis: # Left thumb stick vertical
       x: 1
-    scale_linear:
+    linear_scale:
       x: 0.7
-    scale_linear_turbo:
+    linear_high_speed_scale:
       x: 1.5
-    axis_angular: # Left thumb stick horizontal
+    angular_axis: # Left thumb stick horizontal
       yaw: 0
-    scale_angular:
+    angular_scale:
       yaw: 0.4
+    angular_high_speed_scale:
+      yaw: 0.8

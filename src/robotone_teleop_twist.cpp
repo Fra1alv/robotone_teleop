@@ -47,10 +47,10 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   // For map type parameter we need to declare default values
   this->declare_parameters("linear_axis", default_linear_map);
   this->declare_parameters("angular_axis", default_angular_map);
-  this->declare_parameters("scale_linear", scale_default_linear_map);
-  this->declare_parameters("scale_linear_high", scale_default_linear_high);
-  this->declare_parameters("scale_angular", scale_default_angular);
-  this->declare_parameters("scale_angular_high", scale_default_angular_high);
+  this->declare_parameters("linear_scale", scale_default_linear_map);
+  this->declare_parameters("linear_high_speed_scale", scale_default_linear_high);
+  this->declare_parameters("angular_scale", scale_default_angular);
+  this->declare_parameters("angular_high_speed_scale", scale_default_angular_high);
 
   //Get parameters value
   // Get the value of "debug"
@@ -99,7 +99,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     if (config_.enable_high_speed_button.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.debug.get_value<bool>() == true,
-        "Enable high speed button is set to:(%s)",
+        "Enable high speed button is set to: %s",
         config_.enable_high_speed_button.value_to_string().c_str());
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.enable_high_speed_button.get_value<int>() < 0,
@@ -118,7 +118,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     if (config_.publish_stamped_twist.get_type() == rclcpp::ParameterType::PARAMETER_BOOL) {
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.debug.get_value<bool>() == true,
-        "Publish stamped twist is set to:(%s)",
+        "Publish stamped twist is set to: %s",
         config_.publish_stamped_twist.value_to_string().c_str());
     } else if ((config_.publish_stamped_twist.get_type() ==
                 rclcpp::ParameterType::PARAMETER_NOT_SET)) {
@@ -160,14 +160,14 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'angular_axis'");
   }
 
-  // Get the value of the map type parameters (scale_linear)
-  if (this->get_parameters("scale_linear", config_.linear_scale)) {
+  // Get the value of the map type parameters (linear_scale)
+  if (this->get_parameters("linear_scale", config_.linear_scale)) {
     std::vector<std::string> keys = {"x", "y", "z"};
     for (const auto & k : keys) {
       if (config_.linear_scale.find(k) != config_.linear_scale.end()) {
         RCLCPP_INFO_EXPRESSION(
           this->get_logger(), config_.debug.get_value<bool>() == true,
-          "Linear scale value: %s = %ld", k.c_str(), config_.linear_scale[k]);
+          "Linear scale value: %s = %.2f", k.c_str(), config_.linear_scale[k]);
       } else {
         RCLCPP_ERROR(this->get_logger(), "Linear scale value: missing parameter %s", k.c_str());
       }
@@ -177,15 +177,17 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   }
 
   // Get the value of the map type parameters (scale_linear_high)
-  if (this->get_parameters("scale_linear", config_.linear_high_speed_scale)) {
+  if (this->get_parameters("linear_high_speed_scale", config_.linear_high_speed_scale)) {
     std::vector<std::string> keys = {"x", "y", "z"};
     for (const auto & k : keys) {
       if (config_.linear_high_speed_scale.find(k) != config_.linear_high_speed_scale.end()) {
         RCLCPP_INFO_EXPRESSION(
           this->get_logger(), config_.debug.get_value<bool>() == true,
-          "Linear scale high speed value: %s = %ld", k.c_str(), config_.linear_high_speed_scale[k]);
+          "Linear scale high speed value: %s = %.2f", k.c_str(),
+          config_.linear_high_speed_scale[k]);
       } else {
-        RCLCPP_ERROR(this->get_logger(), "Linear scale value: missing parameter %s", k.c_str());
+        RCLCPP_ERROR(
+          this->get_logger(), "Linear high speed scale value: missing parameter %s", k.c_str());
       }
     }
   } else {
@@ -193,13 +195,13 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   }
 
   // Get the value of the map type parameters (angular_scale)
-  if (this->get_parameters("scale_angular", config_.angular_scale)) {
+  if (this->get_parameters("angular_scale", config_.angular_scale)) {
     std::vector<std::string> keys = {"yaw", "pitch", "roll"};
     for (const auto & k : keys) {
       if (config_.angular_scale.find(k) != config_.angular_scale.end()) {
         RCLCPP_INFO_EXPRESSION(
           this->get_logger(), config_.debug.get_value<bool>() == true,
-          "Angular scale value: %s = %ld", k.c_str(), config_.angular_scale[k]);
+          "Angular scale value: %s = %.2f", k.c_str(), config_.angular_scale[k]);
       } else {
         RCLCPP_ERROR(this->get_logger(), "Angular scale value: missing parameter %s", k.c_str());
       }
@@ -209,13 +211,13 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   }
 
   // Get the value of the map type parameters (angular_high_speed_scale)
-  if (this->get_parameters("scale_angular", config_.angular_high_speed_scale)) {
+  if (this->get_parameters("angular_high_speed_scale", config_.angular_high_speed_scale)) {
     std::vector<std::string> keys = {"yaw", "pitch", "roll"};
     for (const auto & k : keys) {
       if (config_.angular_high_speed_scale.find(k) != config_.angular_high_speed_scale.end()) {
         RCLCPP_INFO_EXPRESSION(
           this->get_logger(), config_.debug.get_value<bool>() == true,
-          "Angular scale high speed value: %s = %ld", k.c_str(),
+          "Angular scale high speed value: %s = %.2f", k.c_str(),
           config_.angular_high_speed_scale[k]);
       } else {
         RCLCPP_ERROR(
@@ -269,8 +271,11 @@ RobotoneTeleopTwist::~RobotoneTeleopTwist()
 double RobotoneTeleopTwist::CalculateVelocity(
   const sensor_msgs::msg::Joy::SharedPtr joy_msg, const std::map<std::string, int64_t> & axis_map,
   const std::map<std::string, double> & scale_map, const std::string & fieldname)
-//FIXME: the interaction is not right
 {
+  if (axis_map.at(fieldname) < 0) {
+    return 0.0;
+  };
+
   try {
     return joy_msg->axes.at(axis_map.at(fieldname)) * scale_map.at(fieldname);
   } catch (const std::out_of_range & e) {
@@ -291,7 +296,6 @@ void RobotoneTeleopTwist::PubCmdVelMsg(
   const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool is_msg_valid)
 {
   auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
-  //FIXME: Wrong index when press only one button, we need to check the size of the joy_msg
 
   std::map<std::string, double> linear_scale;
   std::map<std::string, double> angular_scale;

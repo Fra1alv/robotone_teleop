@@ -21,7 +21,7 @@ def generate_launch_description():
             get_package_share_directory('robotone_teleop'), 'config', '')), teleop_config,
             TextSubstitution(text='_config.yaml')],
             description='Path to the teleop configuration file'),
-        DeclareLaunchArgument('log_level', default_value='debug',
+        DeclareLaunchArgument('log_level', default_value='info',
                               description='Logging level (info or debug)')])
 
     # Define the teleop node with remappings and parameters
