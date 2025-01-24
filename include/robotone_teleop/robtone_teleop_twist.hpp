@@ -83,42 +83,43 @@ public:
   };
 
 private:
-  std::map<std::string, int64_t> default_linear_map{
+  const std::map<std::string, int64_t> default_linear_map{
     {"x", 5L},
     {"y", -1L},
     {"z", -1L},
   };
 
-  std::map<std::string, int64_t> default_angular_map{
+  const std::map<std::string, int64_t> default_angular_map{
     {"yaw", 2L},
     {"pitch", -1L},
     {"roll", -1L},
   };
 
-  std::map<std::string, double> scale_default_linear_map{
+  const std::map<std::string, double> scale_default_linear_map{
     {"x", 1.0},
     {"y", 0.0},
     {"z", 0.0},
   };
 
-  std::map<std::string, double> scale_default_linear_high{
+  const std::map<std::string, double> scale_default_linear_high{
     {"x", 0.5},
     {"y", 0.0},
     {"z", 0.0},
   };
 
-  std::map<std::string, double> scale_default_angular{
+  const std::map<std::string, double> scale_default_angular{
     {"yaw", 0.5},
     {"pitch", 0.0},
     {"roll", 0.0},
   };
 
-  std::map<std::string, double> scale_default_angular_high{
+  const std::map<std::string, double> scale_default_angular_high{
     {"yaw", 1.0},
     {"pitch", 0.0},
     {"roll", 0.0},
   };
 
+  //TODO: We need to creat a method to monitor the publisher state
 protected:
   /**
    * @brief

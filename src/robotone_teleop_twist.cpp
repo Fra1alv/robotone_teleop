@@ -33,8 +33,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 {
   RCLCPP_INFO(this->get_logger(), "Initializing RobotOne - RobotOne Teleop Twist Node ...");
 
-  //TASK  [] validate subscription_name
-
+  //TODO: Verify if all parameters are being used
   // Declare the parameters with no value
   this->declare_parameter("topic_name", rclcpp::PARAMETER_STRING);
   this->declare_parameter("subscription_name", rclcpp::PARAMETER_STRING);
@@ -51,6 +50,9 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   this->declare_parameters("linear_high_speed_scale", scale_default_linear_high);
   this->declare_parameters("angular_scale", scale_default_angular);
   this->declare_parameters("angular_high_speed_scale", scale_default_angular_high);
+
+  //TODO review the following line to make there is standard way to get the parameter
+  //(compare with robotone_joistick.cpp)
 
   //Get parameters value
   // Get the value of "debug"
@@ -243,7 +245,6 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   cmd_vel_pub_ =
     this->create_publisher<geometry_msgs::msg::Twist>(config_.topic_name.as_string(), 10);
 
-  //TODO: Make sure this function setup right
   // Setup the Joystick subscriber
   joy_sub_ = this->create_subscription<sensor_msgs::msg::Joy>(
     config_.subscription_name.as_string(), 10,
@@ -340,6 +341,7 @@ void RobotoneTeleopTwist::PubCmdVelMsg(
   cmd_vel_pub_->publish(std::move(cmd_vel_msg));
 }
 
+//TODO: Verify what to do in case the joy topic is not working
 /**
  * @brief
  *
