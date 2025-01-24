@@ -51,9 +51,6 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   this->declare_parameters("angular_scale", scale_default_angular);
   this->declare_parameters("angular_high_speed_scale", scale_default_angular_high);
 
-  //TODO review the following line to make there is standard way to get the parameter
-  //(compare with robotone_joistick.cpp)
-
   //Get parameters value
   // Get the value of "debug"
   if (this->get_parameter("debug", config_.debug)) {
@@ -61,8 +58,11 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.debug.get_value<bool>() == true, "Debug Mode: %s",
         config_.debug.value_to_string().c_str());
-    } else if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET) {
-      RCLCPP_ERROR(this->get_logger(), "Parameter 'debug' is no set");
+    } else {
+      RCLCPP_ERROR_EXPRESSION(
+        this->get_logger(),
+        config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
+        "Parameter 'debug' is no set");
     }
   } else {
     RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'debug'");
@@ -89,8 +89,15 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
         this->get_logger(), config_.enable_button.get_value<int>() < 0,
         "Enable button set wrong value (%s), it is going to be set to 0",
         config_.enable_button.value_to_string().c_str());
-    } else if (config_.enable_button.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET) {
-      RCLCPP_ERROR(this->get_logger(), "Parameter 'enable_button' is not set");
+      if (config_.enable_button.get_value<int>() < 0) {
+        this->set_parameters({rclcpp::Parameter("enable_button", 0)});
+        this->get_parameter("enable_button", config_.enable_button);
+      }
+    } else {
+      RCLCPP_ERROR_EXPRESSION(
+        this->get_logger(),
+        config_.enable_button.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
+        "Parameter 'enable_button' is not set");
     }
   } else {
     RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'enable_button'");
@@ -107,9 +114,15 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
         this->get_logger(), config_.enable_high_speed_button.get_value<int>() < 0,
         "Enable high speed button set wrong value (%s), it is going to be set to 1",
         config_.enable_high_speed_button.value_to_string().c_str());
-    } else if ((config_.enable_high_speed_button.get_type() ==
-                rclcpp::ParameterType::PARAMETER_NOT_SET)) {
-      RCLCPP_ERROR(this->get_logger(), "Parameter 'enable_high_speed' is not set");
+      if (config_.enable_high_speed_button.get_value<int>() < 0) {
+        this->set_parameters({rclcpp::Parameter("enable_high_speed_button", 1)});
+        this->get_parameter("enable_high_speed_button", config_.enable_high_speed_button);
+      }
+    } else {
+      RCLCPP_ERROR_EXPRESSION(
+        this->get_logger(),
+        config_.enable_high_speed_button.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
+        "Parameter 'enable_high_speed' is not set");
     }
   } else {
     RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'enable_high_speed'");

@@ -119,7 +119,8 @@ private:
     {"roll", 0.0},
   };
 
-  //TODO: We need to creat a method to monitor the publisher state
+  //TODO: We need to create a method to monitor the publisher state
+  //TODO: We need to create a method to change parameter on runtime
 protected:
   /**
    * @brief
@@ -157,7 +158,7 @@ protected:
     geometry_msgs::msg::Twist * cmd_vel_msg);
 
 private:
-  //TODO Setup dynamic parameters change
+  //TODO: Setup dynamic parameters change
   OnSetParametersCallbackHandle::SharedPtr callback_handle_;
 
   //Define cmd vel publisher
