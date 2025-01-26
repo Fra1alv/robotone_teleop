@@ -56,7 +56,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   if (this->get_parameter("debug", config_.debug)) {
     if (config_.debug.get_type() == rclcpp::ParameterType::PARAMETER_BOOL) {
       RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>() == true, "Debug Mode: %s",
+        this->get_logger(), config_.debug.get_value<bool>(), "Debug Mode: %s",
         config_.debug.value_to_string().c_str());
     } else {
       RCLCPP_ERROR_EXPRESSION(
@@ -72,7 +72,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   if (this->get_parameter("topic_name", config_.topic_name)) {
     if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
       RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>() == true, "Topic name is : %s",
+        this->get_logger(), config_.debug.get_value<bool>(), "Topic name is : %s",
         config_.topic_name.as_string().c_str());
     }
   } else {
@@ -83,7 +83,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   if (this->get_parameter("enable_button", config_.enable_button)) {
     if (config_.enable_button.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
       RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>() == true, "Enable button set to:(%s)",
+        this->get_logger(), config_.debug.get_value<bool>(), "Enable button set to:(%s)",
         config_.enable_button.value_to_string().c_str());
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.enable_button.get_value<int>() < 0,
@@ -107,7 +107,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   if (this->get_parameter("enable_high_speed_button", config_.enable_high_speed_button)) {
     if (config_.enable_high_speed_button.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
       RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>() == true,
+        this->get_logger(), config_.debug.get_value<bool>(),
         "Enable high speed button is set to: %s",
         config_.enable_high_speed_button.value_to_string().c_str());
       RCLCPP_INFO_EXPRESSION(
@@ -132,8 +132,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   if (this->get_parameter("publish_stamped_twist", config_.publish_stamped_twist)) {
     if (config_.publish_stamped_twist.get_type() == rclcpp::ParameterType::PARAMETER_BOOL) {
       RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>() == true,
-        "Publish stamped twist is set to: %s",
+        this->get_logger(), config_.debug.get_value<bool>(), "Publish stamped twist is set to: %s",
         config_.publish_stamped_twist.value_to_string().c_str());
     } else if ((config_.publish_stamped_twist.get_type() ==
                 rclcpp::ParameterType::PARAMETER_NOT_SET)) {
@@ -149,8 +148,8 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     for (const auto & k : keys) {
       if (config_.linear_axis.find(k) != config_.linear_axis.end()) {
         RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>() == true,
-          "Linear axis value: %s = %ld", k.c_str(), config_.linear_axis[k]);
+          this->get_logger(), config_.debug.get_value<bool>(), "Linear axis value: %s = %ld",
+          k.c_str(), config_.linear_axis[k]);
       } else {
         RCLCPP_ERROR(this->get_logger(), "Linear axis value: missing parameter %s", k.c_str());
       }
@@ -165,8 +164,8 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     for (const auto & k : keys) {
       if (config_.angular_axis.find(k) != config_.angular_axis.end()) {
         RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>() == true,
-          "Angular axis value: %s = %ld", k.c_str(), config_.angular_axis[k]);
+          this->get_logger(), config_.debug.get_value<bool>(), "Angular axis value: %s = %ld",
+          k.c_str(), config_.angular_axis[k]);
       } else {
         RCLCPP_ERROR(this->get_logger(), "Angular axis value: missing parameter %s", k.c_str());
       }
@@ -181,8 +180,8 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     for (const auto & k : keys) {
       if (config_.linear_scale.find(k) != config_.linear_scale.end()) {
         RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>() == true,
-          "Linear scale value: %s = %.2f", k.c_str(), config_.linear_scale[k]);
+          this->get_logger(), config_.debug.get_value<bool>(), "Linear scale value: %s = %.2f",
+          k.c_str(), config_.linear_scale[k]);
       } else {
         RCLCPP_ERROR(this->get_logger(), "Linear scale value: missing parameter %s", k.c_str());
       }
@@ -197,7 +196,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     for (const auto & k : keys) {
       if (config_.linear_high_speed_scale.find(k) != config_.linear_high_speed_scale.end()) {
         RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>() == true,
+          this->get_logger(), config_.debug.get_value<bool>(),
           "Linear scale high speed value: %s = %.2f", k.c_str(),
           config_.linear_high_speed_scale[k]);
       } else {
@@ -215,8 +214,8 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     for (const auto & k : keys) {
       if (config_.angular_scale.find(k) != config_.angular_scale.end()) {
         RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>() == true,
-          "Angular scale value: %s = %.2f", k.c_str(), config_.angular_scale[k]);
+          this->get_logger(), config_.debug.get_value<bool>(), "Angular scale value: %s = %.2f",
+          k.c_str(), config_.angular_scale[k]);
       } else {
         RCLCPP_ERROR(this->get_logger(), "Angular scale value: missing parameter %s", k.c_str());
       }
@@ -231,7 +230,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     for (const auto & k : keys) {
       if (config_.angular_high_speed_scale.find(k) != config_.angular_high_speed_scale.end()) {
         RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>() == true,
+          this->get_logger(), config_.debug.get_value<bool>(),
           "Angular scale high speed value: %s = %.2f", k.c_str(),
           config_.angular_high_speed_scale[k]);
       } else {
@@ -247,12 +246,17 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   if (this->get_parameter("subscription_name", config_.subscription_name)) {
     if (config_.subscription_name.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
       RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>() == true, "Subscription name is: %s",
+        this->get_logger(), config_.debug.get_value<bool>(), "Subscription name is: %s",
         config_.subscription_name.value_to_string().c_str());
     }
   } else {
     RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'subscription_name'");
   }
+
+  // Create QoS Profile for Subscription
+  rclcpp::QoS qos_profile(rclcpp::QoSInitialization::from_rmw(rmw_qos_profile_default));
+  qos_profile.reliability(RMW_QOS_POLICY_RELIABILITY_RELIABLE);
+  qos_profile.durability(RMW_QOS_POLICY_DURABILITY_VOLATILE);
 
   // Setup the teleop twist publisher
   cmd_vel_pub_ =
@@ -260,8 +264,13 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 
   // Setup the Joystick subscriber
   joy_sub_ = this->create_subscription<sensor_msgs::msg::Joy>(
-    config_.subscription_name.as_string(), 10,
+    config_.subscription_name.as_string(), qos_profile,
     std::bind(&RobotoneTeleopTwist::JoyCallBack, this, std::placeholders::_1));
+
+  // Timer to periodically check the topic for active publishers
+  update_timer_ = this->create_wall_timer(
+    std::chrono::milliseconds(200), std::bind(&RobotoneTeleopTwist::TopicMonitor, this));
+  RCLCPP_INFO(this->get_logger(), "Topic Monitor Node Initialized");
 }
 
 /**
@@ -271,6 +280,31 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 RobotoneTeleopTwist::~RobotoneTeleopTwist()
 {
   //TODO: Class destructor
+}
+
+//FIXME: After this implementation the aplication is running too slow
+void RobotoneTeleopTwist::TopicMonitor()
+{
+  const auto publishers_info =
+    this->get_publishers_info_by_topic(config_.subscription_name.as_string());
+
+  auto cmd_stop_msg = std::make_unique<geometry_msgs::msg::Twist>();
+
+  if (publishers_info.empty()) {
+    RCLCPP_WARN(this->get_logger(), "No active publishers on the '%s' topic!", "robotone_joystick");
+    cmd_vel_pub_->publish(std::move(cmd_stop_msg));
+  } else {
+    RCLCPP_INFO_EXPRESSION(
+      this->get_logger(), config_.debug.get_value<bool>(),
+      "Found %ld active publisher(s) on the /robotone_joystick", publishers_info.size());
+    if (config_.debug.get_value<bool>()) {
+      for (const auto & info : publishers_info) {
+        RCLCPP_INFO(
+          this->get_logger(), "Publisher: Node='%s', Topic Type='%s'", info.node_name().c_str(),
+          info.topic_type().c_str());
+      }
+    }
+  }
 }
 
 /**
@@ -311,13 +345,21 @@ void RobotoneTeleopTwist::PubCmdVelMsg(
 {
   auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
 
-  std::map<std::string, double> linear_scale;
-  std::map<std::string, double> angular_scale;
+  std::map<std::string, double> linear_scale{
+    {"x", 0.0},
+    {"y", 0.0},
+    {"z", 0.0},
+  };
+  std::map<std::string, double> angular_scale{
+    {"yaw", 0.5},
+    {"pitch", 0.0},
+    {"roll", 0.0},
+  };
+
   if (
-    static_cast<int>(joy_msg->buttons.size()) >
+    joy_msg->buttons.size() >
       static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
-    static_cast<int>(joy_msg->buttons.size()) >
-      static_cast<size_t>(config_.enable_button.get_value<int>())) {
+    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>())) {
     linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
                      ? config_.linear_high_speed_scale
                      : config_.linear_scale;
@@ -363,8 +405,9 @@ void RobotoneTeleopTwist::PubCmdVelMsg(
 void RobotoneTeleopTwist::JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy_msg)
 {
   bool is_msg_valid =
-    (static_cast<int>(joy_msg->buttons.size()) >
-     static_cast<size_t>(config_.enable_button.get_value<int>()));
+    (joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>()));
+
+  std::lock_guard<std::mutex> lock(data_mutex_);
 
   PubCmdVelMsg(joy_msg, is_msg_valid);
 }

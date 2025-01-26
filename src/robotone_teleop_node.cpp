@@ -24,6 +24,7 @@
  *
  */
 
+#include <rclcpp/executors/multi_threaded_executor.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include "robotone_teleop/robtone_teleop_twist.hpp"
@@ -33,8 +34,11 @@ int main(int argc, char * argv[])
   // Initialization
   rclcpp::init(argc, argv);
 
+  // std::shared_ptr<rclcpp::Executor> executor =
+  //   std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
+
   std::shared_ptr<rclcpp::Executor> executor =
-    std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
+    std::make_shared<rclcpp::executors::MultiThreadedExecutor>(rclcpp::ExecutorOptions(), 2);
 
   // Create Teleop node
   auto teleop_twist_node =

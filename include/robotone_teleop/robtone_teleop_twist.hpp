@@ -28,6 +28,7 @@
 #define ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
 
 #include <geometry_msgs/msg/twist.hpp>
+#include <mutex>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joy.hpp>
 
@@ -157,7 +158,17 @@ protected:
     const sensor_msgs::msg::Joy::SharedPtr & joy, const std::string & which_map,
     geometry_msgs::msg::Twist * cmd_vel_msg);
 
+  /**
+   * @brief 
+   * 
+   */
+  void TopicMonitor();
+
 private:
+  rclcpp::TimerBase::SharedPtr update_timer_;
+
+  std::mutex data_mutex_;
+
   //TODO: Setup dynamic parameters change
   OnSetParametersCallbackHandle::SharedPtr callback_handle_;
 
