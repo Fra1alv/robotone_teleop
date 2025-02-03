@@ -282,7 +282,6 @@ RobotoneTeleopTwist::~RobotoneTeleopTwist()
   //TODO: Class destructor
 }
 
-//FIXME: After this implementation the aplication is running too slow
 void RobotoneTeleopTwist::TopicMonitor()
 {
   const auto publishers_info =
