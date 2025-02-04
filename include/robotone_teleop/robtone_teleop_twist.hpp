@@ -122,6 +122,7 @@ private:
 
   //TODO: We need to create a method to provide msg_twist_stamped
   //TODO: We need to create a method to change parameter on runtime
+
 protected:
   /**
    * @brief
@@ -159,8 +160,8 @@ protected:
     geometry_msgs::msg::Twist * cmd_vel_msg);
 
   /**
-   * @brief 
-   * 
+   * @brief
+   *
    */
   void TopicMonitor();
 

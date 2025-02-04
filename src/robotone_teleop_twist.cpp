@@ -135,7 +135,8 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
         this->get_logger(), config_.debug.get_value<bool>(), "Publish stamped twist is set to: %s",
         config_.publish_stamped_twist.value_to_string().c_str());
     } else if ((config_.publish_stamped_twist.get_type() ==
-                rclcpp::ParameterType::PARAMETER_NOT_SET)) {
+      rclcpp::ParameterType::PARAMETER_NOT_SET))
+    {
       RCLCPP_ERROR(this->get_logger(), "Parameter 'publish_stamped_twist' is not set");
     }
   } else {
@@ -321,7 +322,7 @@ double RobotoneTeleopTwist::CalculateVelocity(
 {
   if (axis_map.at(fieldname) < 0) {
     return 0.0;
-  };
+  }
 
   try {
     return joy_msg->axes.at(axis_map.at(fieldname)) * scale_map.at(fieldname);
@@ -357,14 +358,15 @@ void RobotoneTeleopTwist::PubCmdVelMsg(
 
   if (
     joy_msg->buttons.size() >
-      static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
-    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>())) {
-    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
-                     ? config_.linear_high_speed_scale
-                     : config_.linear_scale;
-    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
-                      ? config_.angular_high_speed_scale
-                      : config_.angular_scale;
+    static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
+    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>()))
+  {
+    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()] ?
+      config_.linear_high_speed_scale :
+      config_.linear_scale;
+    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()] ?
+      config_.angular_high_speed_scale :
+      config_.angular_scale;
   } else {
     linear_scale = config_.linear_scale;
     angular_scale = config_.angular_scale;
