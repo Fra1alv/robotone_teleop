@@ -1,28 +1,34 @@
-import os
-
-from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration, TextSubstitution
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
     # Declare launch arguments
-    teleop_config = LaunchConfiguration('teleop_config')
-    config_filepath = LaunchConfiguration('config_filepath')
+    config_filepath = PathJoinSubstitution([
+        FindPackageShare("robotone_teleop"),
+        "config",
+        "teleop_config.yaml"
+    ])
+
     logger = LaunchConfiguration('log_level')
 
     # Declare launch arguments for flexibility
     ld = LaunchDescription([
-        DeclareLaunchArgument('teleop_config', default_value='teleop',
-                              description='teleop configuration (e.g., xbox, ps4)'),
-        DeclareLaunchArgument('config_filepath', default_value=[TextSubstitution(text=os.path.join(
-            get_package_share_directory('robotone_teleop'), 'config', '')), teleop_config,
-            TextSubstitution(text='_config.yaml')],
-            description='Path to the teleop configuration file'),
-        DeclareLaunchArgument('log_level', default_value='info',
-                              description='Logging level (info or debug)')])
+        DeclareLaunchArgument(
+            name='config_path',
+            default_value=config_filepath,
+            description='teleop configuration'
+        ),
+
+        DeclareLaunchArgument(
+            name='log_level', 
+            default_value='info',
+            description='Logging level (info or debug)'
+            )
+    ])
 
     # Define the teleop node with remappings and parameters
     teleop_node = Node(
