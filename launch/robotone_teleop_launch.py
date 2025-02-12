@@ -8,9 +8,9 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
     # Declare launch arguments
     config_filepath = PathJoinSubstitution([
-        FindPackageShare("robotone_teleop"),
-        "config",
-        "teleop_config.yaml"
+        FindPackageShare('robotone_teleop'),
+        'config',
+        'teleop_config.yaml'
     ])
 
     logger = LaunchConfiguration('log_level')
@@ -24,7 +24,7 @@ def generate_launch_description():
         ),
 
         DeclareLaunchArgument(
-            name='log_level', 
+            name='log_level',
             default_value='info',
             description='Logging level (info or debug)'
             )
