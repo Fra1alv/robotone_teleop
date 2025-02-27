@@ -287,6 +287,10 @@ RobotoneTeleopTwist::~RobotoneTeleopTwist()
   //TODO: Class destructor
 }
 
+/**
+ * @brief 
+ * 
+ */
 void RobotoneTeleopTwist::TopicMonitor()
 {
   const auto publishers_info =

@@ -151,17 +151,6 @@ protected:
   /**
    * @brief
    *
-   * @param joy
-   * @param which_map
-   * @param cmd_vel_msg
-   */
-  void FillCmdVelMsg(
-    const sensor_msgs::msg::Joy::SharedPtr & joy, const std::string & which_map,
-    geometry_msgs::msg::Twist * cmd_vel_msg);
-
-  /**
-   * @brief
-   *
    */
   void TopicMonitor();
 
