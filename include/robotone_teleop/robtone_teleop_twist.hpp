@@ -28,6 +28,7 @@
 #define ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
 
 #include <geometry_msgs/msg/twist.hpp>
+#include <geometry_msgs/msg/twist_stamped.hpp>
 #include <mutex>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joy.hpp>
@@ -68,7 +69,7 @@ public:
   {
     rclcpp::Parameter topic_name;         ///< Name of the topic to publish command velocity data.
     rclcpp::Parameter subscription_name;  ///< Nome of the topic to subscribe joy data.
-    rclcpp::Parameter debug;              ///< Debug flag.
+    rclcpp::Parameter debug;              ///< Debug flag true/false.
     rclcpp::Parameter enable_button;      ///< Joystick button to allow movement
     rclcpp::Parameter enable_high_speed_button;  ///< Joystick button to allow high speed movement
     rclcpp::Parameter publish_stamped_twist;     ///< Publish geometry_msgs/msg/TwistStamped for
@@ -120,9 +121,6 @@ private:
     {"roll", 0.0},
   };
 
-  //TODO: We need to create a method to provide msg_twist_stamped
-  //TODO: We need to create a method to change parameter on runtime
-
 protected:
   /**
    * @brief
@@ -146,7 +144,9 @@ protected:
    *
    * @param which_map
    */
-  void PubCmdVelMsg(const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool in_msg_valid);
+  void BuildCmdVelMsg(
+    const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool in_msg_valid,
+    geometry_msgs::msg::Twist * cmd_vel_msg);
 
   /**
    * @brief
@@ -170,11 +170,9 @@ private:
 
   std::mutex data_mutex_;
 
-  //TODO: Setup dynamic parameters change
-  OnSetParametersCallbackHandle::SharedPtr callback_handle_;
-
   //Define cmd vel publisher
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_vel_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr cmd_vel_stamped_pub_;
 
   // Define joy subscriber
   rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_sub_;

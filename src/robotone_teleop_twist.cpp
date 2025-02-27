@@ -135,8 +135,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
         this->get_logger(), config_.debug.get_value<bool>(), "Publish stamped twist is set to: %s",
         config_.publish_stamped_twist.value_to_string().c_str());
     } else if ((config_.publish_stamped_twist.get_type() ==
-      rclcpp::ParameterType::PARAMETER_NOT_SET))
-    {
+                rclcpp::ParameterType::PARAMETER_NOT_SET)) {
       RCLCPP_ERROR(this->get_logger(), "Parameter 'publish_stamped_twist' is not set");
     }
   } else {
@@ -260,8 +259,13 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   qos_profile.durability(RMW_QOS_POLICY_DURABILITY_VOLATILE);
 
   // Setup the teleop twist publisher
-  cmd_vel_pub_ =
-    this->create_publisher<geometry_msgs::msg::Twist>(config_.topic_name.as_string(), 10);
+  if (this->get_parameter("publish_stamped_twist", config_.publish_stamped_twist)) {
+    cmd_vel_stamped_pub_ =
+      this->create_publisher<geometry_msgs::msg::TwistStamped>(config_.topic_name.as_string(), 10);
+  } else {
+    cmd_vel_pub_ =
+      this->create_publisher<geometry_msgs::msg::Twist>(config_.topic_name.as_string(), 10);
+  }
 
   // Setup the Joystick subscriber
   joy_sub_ = this->create_subscription<sensor_msgs::msg::Joy>(
@@ -340,11 +344,10 @@ double RobotoneTeleopTwist::CalculateVelocity(
  * @param joy_msg
  * @param is_msg_valid
  */
-void RobotoneTeleopTwist::PubCmdVelMsg(
-  const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool is_msg_valid)
+void RobotoneTeleopTwist::BuildCmdVelMsg(
+  const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool is_msg_valid,
+  geometry_msgs::msg::Twist * cmd_vel_msg)
 {
-  auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
-
   std::map<std::string, double> linear_scale{
     {"x", 0.0},
     {"y", 0.0},
@@ -358,15 +361,14 @@ void RobotoneTeleopTwist::PubCmdVelMsg(
 
   if (
     joy_msg->buttons.size() >
-    static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
-    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>()))
-  {
-    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()] ?
-      config_.linear_high_speed_scale :
-      config_.linear_scale;
-    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()] ?
-      config_.angular_high_speed_scale :
-      config_.angular_scale;
+      static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
+    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>())) {
+    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
+                     ? config_.linear_high_speed_scale
+                     : config_.linear_scale;
+    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
+                      ? config_.angular_high_speed_scale
+                      : config_.angular_scale;
   } else {
     linear_scale = config_.linear_scale;
     angular_scale = config_.angular_scale;
@@ -393,8 +395,6 @@ void RobotoneTeleopTwist::PubCmdVelMsg(
     cmd_vel_msg->angular.y = 0.0;
     cmd_vel_msg->angular.z = 0.0;
   }
-
-  cmd_vel_pub_->publish(std::move(cmd_vel_msg));
 }
 
 //TODO: Verify what to do in case the joy topic is not working
@@ -409,6 +409,15 @@ void RobotoneTeleopTwist::JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy
     (joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>()));
 
   std::lock_guard<std::mutex> lock(data_mutex_);
-
-  PubCmdVelMsg(joy_msg, is_msg_valid);
+  if (config_.publish_stamped_twist.get_value<bool>()) {
+    auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
+    cmd_vel_stamped_msg->header.stamp = this->now();
+    cmd_vel_stamped_msg->header.frame_id = config_.frame_name.get_value<std::string>();
+    BuildCmdVelMsg(joy_msg, is_msg_valid, &cmd_vel_stamped_msg->twist);
+    cmd_vel_stamped_pub_->publish(std::move(cmd_vel_stamped_msg));
+  } else {
+    auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
+    BuildCmdVelMsg(joy_msg, is_msg_valid, cmd_vel_msg.get());
+    cmd_vel_pub_->publish(std::move(cmd_vel_msg));
+  }
 }
