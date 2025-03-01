@@ -67,17 +67,17 @@ public:
 public:
   struct Config
   {
-    rclcpp::Parameter topic_name;         ///< Name of the topic to publish command velocity data.
-    rclcpp::Parameter subscription_name;  ///< Nome of the topic to subscribe joy data.
-    rclcpp::Parameter debug;              ///< Debug flag true/false.
-    rclcpp::Parameter enable_button;      ///< Joystick button to allow movement
-    rclcpp::Parameter enable_high_speed_button;  ///< Joystick button to allow high speed movement
-    rclcpp::Parameter publish_stamped_twist;     ///< Publish geometry_msgs/msg/TwistStamped for
-                                                 ///< command velocity messages
-    rclcpp::Parameter frame_name;                ///< Frame name used for the header of
-                                                 ///< TwistStamped messages.
-    std::map<std::string, int64_t> linear_axis;
-    std::map<std::string, int64_t> angular_axis;
+    rclcpp::Parameter topic_name;
+    rclcpp::Parameter subscription_name;
+    rclcpp::Parameter debug;
+    rclcpp::Parameter enable_button;
+    rclcpp::Parameter enable_high_speed_button;
+    rclcpp::Parameter publish_stamped_twist;
+    rclcpp::Parameter frame_name;  ///< Reference frame name for TwistStamped messages.
+    std::map<std::string, int64_t>
+      linear_axis;  ///< Mapping of linear movement axes to joystick axes.
+    std::map<std::string, int64_t>
+      angular_axis;  ///< Mapping of angular movement axes to joystick axes.
     std::map<std::string, double> linear_scale;
     std::map<std::string, double> linear_high_speed_scale;
     std::map<std::string, double> angular_scale;
@@ -159,11 +159,8 @@ private:
 
   std::mutex data_mutex_;
 
-  //Define cmd vel publisher
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_vel_pub_;
   rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr cmd_vel_stamped_pub_;
-
-  // Define joy subscriber
   rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_sub_;
 
   Config config_;  //< Configuration object to store parameters.
