@@ -23,7 +23,6 @@
  * @brief
  *
  */
-
 #include <rclcpp/executors/multi_threaded_executor.hpp>
 #include <rclcpp/rclcpp.hpp>
 
@@ -34,6 +33,7 @@ int main(int argc, char * argv[])
   // Initialization
   rclcpp::init(argc, argv);
 
+  //TODO Verify if we really need multi thread
   // std::shared_ptr<rclcpp::Executor> executor =
   //   std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
 

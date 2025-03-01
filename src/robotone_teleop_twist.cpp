@@ -33,7 +33,6 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 {
   RCLCPP_INFO(this->get_logger(), "Initializing RobotOne - RobotOne Teleop Twist Node ...");
 
-  //TODO: Verify if all parameters are being used
   // Declare the parameters with no value
   this->declare_parameter("topic_name", rclcpp::PARAMETER_STRING);
   this->declare_parameter("subscription_name", rclcpp::PARAMETER_STRING);
@@ -401,7 +400,7 @@ void RobotoneTeleopTwist::BuildCmdVelMsg(
   }
 }
 
-//TODO: Verify what to do in case the joy topic is not working
+//TODO: Test the connection with /robotone_joystick
 /**
  * @brief
  *
