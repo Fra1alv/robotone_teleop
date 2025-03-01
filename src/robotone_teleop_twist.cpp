@@ -20,7 +20,7 @@
  * @version 0.0.1
  * @date 2025-01-16
  * @note No notes add by developer
- * @brief
+ * @brief //TODO Add a genneral description of this code.
  *
  */
 
@@ -287,8 +287,8 @@ RobotoneTeleopTwist::~RobotoneTeleopTwist()
 }
 
 /**
- * @brief 
- * 
+ * @brief Monitors the specified topic for active publishers and sends a stop command if none are 
+ * found.
  */
 void RobotoneTeleopTwist::TopicMonitor()
 {
@@ -303,7 +303,8 @@ void RobotoneTeleopTwist::TopicMonitor()
   } else {
     RCLCPP_INFO_EXPRESSION(
       this->get_logger(), config_.debug.get_value<bool>(),
-      "Found %ld active publisher(s) on the /robotone_joystick", publishers_info.size());
+      "Found %ld active publisher(s) on the topic %s", publishers_info.size(),
+      config_.debug.as_string().c_str());
     if (config_.debug.get_value<bool>()) {
       for (const auto & info : publishers_info) {
         RCLCPP_INFO(
@@ -315,24 +316,34 @@ void RobotoneTeleopTwist::TopicMonitor()
 }
 
 /**
- * @brief
+ * @brief Calculate the velocity for a specific axis based on joystick input.
  *
- * @param joy
- * @param axis_map
- * @param scale_map
- * @param fieldname
- * @return double
+ * @param joy_msg The joystick message containing the input data.
+ * @param axis_map A map of axis names to their corresponding indices in the joystick message.
+ * @param scale_map A map of axis names to their corresponding scale factors.
+ * @param fieldname The name of the axis for which to calculate the velocity.
+ * @return The calculated velocity for the specified axis.
  */
 double RobotoneTeleopTwist::CalculateVelocity(
   const sensor_msgs::msg::Joy::SharedPtr joy_msg, const std::map<std::string, int64_t> & axis_map,
   const std::map<std::string, double> & scale_map, const std::string & fieldname)
 {
-  if (axis_map.at(fieldname) < 0) {
+  auto axis_it = axis_map.find(fieldname);
+  if (axis_it == axis_map.end() || axis_it->second < 0) {
+    RCLCPP_ERROR(
+      this->get_logger(), "CalculateVelocity: Axis '%s' not found or invalid.", fieldname.c_str());
+    return 0.0;
+  }
+
+  auto scale_it = scale_map.find(fieldname);
+  if (scale_it == scale_map.end()) {
+    RCLCPP_ERROR(
+      this->get_logger(), "CalculateVelocity: Scale factor for '%s' not found.", fieldname.c_str());
     return 0.0;
   }
 
   try {
-    return joy_msg->axes.at(axis_map.at(fieldname)) * scale_map.at(fieldname);
+    return joy_msg->axes.at(axis_it->second) * scale_map.at(fieldname);
   } catch (const std::out_of_range & e) {
     RCLCPP_ERROR(
       this->get_logger(), "CalculateVelocity: Fieldname '%s' not found in maps.",
@@ -342,15 +353,20 @@ double RobotoneTeleopTwist::CalculateVelocity(
 }
 
 /**
- * @brief
+ * @brief Builds a Twist message based on the joystick input.
  *
- * @param joy_msg
- * @param is_msg_valid
+ * @param joy_msg A shared pointer to the incoming joystick message containing button
+ *                states and axis values.
+ * @param is_msg_valid A flag indicating whether the joystick message is valid.
+ *
+ * @return A `geometry_msgs::msg::Twist` message with calculated linear and angular velocities.
  */
-void RobotoneTeleopTwist::BuildCmdVelMsg(
-  const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool is_msg_valid,
-  geometry_msgs::msg::Twist * cmd_vel_msg)
+geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
+  const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool is_msg_valid)
 {
+  geometry_msgs::msg::Twist cmd_vel_msg;
+
+  // Initialize scale maps with default values
   std::map<std::string, double> linear_scale{
     {"x", 0.0},
     {"y", 0.0},
@@ -362,6 +378,7 @@ void RobotoneTeleopTwist::BuildCmdVelMsg(
     {"roll", 0.0},
   };
 
+  // Determine the scale maps based on the joystick buttons
   if (
     joy_msg->buttons.size() >
       static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
@@ -377,35 +394,37 @@ void RobotoneTeleopTwist::BuildCmdVelMsg(
     angular_scale = config_.angular_scale;
   }
 
+  // Calculate velocities if the joystick message is valid and the enable button is pressed
   if (is_msg_valid && joy_msg->buttons[config_.enable_button.get_value<int>()]) {
     // Calculate linear velocities
-    cmd_vel_msg->linear.x = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "x");
-    cmd_vel_msg->linear.y = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "y");
-    cmd_vel_msg->linear.z = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "z");
+    cmd_vel_msg.linear.x = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "x");
+    cmd_vel_msg.linear.y = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "y");
+    cmd_vel_msg.linear.z = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "z");
 
     // Calculate angular velocities
-    cmd_vel_msg->angular.x =
-      CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "roll");
-    cmd_vel_msg->angular.y =
+    cmd_vel_msg.angular.x = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "roll");
+    cmd_vel_msg.angular.y =
       CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "pitch");
-    cmd_vel_msg->angular.z = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "yaw");
+    cmd_vel_msg.angular.z = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "yaw");
   } else {
     // Stop the robot if joystick input is invalid
-    cmd_vel_msg->linear.x = 0.0;
-    cmd_vel_msg->linear.y = 0.0;
-    cmd_vel_msg->linear.z = 0.0;
-    cmd_vel_msg->angular.x = 0.0;
-    cmd_vel_msg->angular.y = 0.0;
-    cmd_vel_msg->angular.z = 0.0;
+    cmd_vel_msg.linear.x = 0.0;
+    cmd_vel_msg.linear.y = 0.0;
+    cmd_vel_msg.linear.z = 0.0;
+    cmd_vel_msg.angular.x = 0.0;
+    cmd_vel_msg.angular.y = 0.0;
+    cmd_vel_msg.angular.z = 0.0;
   }
+
+  return cmd_vel_msg;
 }
 
-//TODO: Test the connection with /robotone_joystick
+//TODO: Test the connection with /robotone_joystick topic
 /**
- * @brief
- *
- * @param joy_msg
+ * @brief Callback function that processes joystick input and publishes velocity commands.
+ * @param joy_msg Shared pointer to the received joystick message.
  */
+
 void RobotoneTeleopTwist::JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy_msg)
 {
   bool is_msg_valid =
@@ -414,13 +433,15 @@ void RobotoneTeleopTwist::JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy
   std::lock_guard<std::mutex> lock(data_mutex_);
   if (config_.publish_stamped_twist.get_value<bool>()) {
     auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
+
     cmd_vel_stamped_msg->header.stamp = this->now();
     cmd_vel_stamped_msg->header.frame_id = config_.frame_name.get_value<std::string>();
-    BuildCmdVelMsg(joy_msg, is_msg_valid, &cmd_vel_stamped_msg->twist);
+    cmd_vel_stamped_msg->twist = BuildCmdVelMsg(joy_msg, is_msg_valid);
     cmd_vel_stamped_pub_->publish(std::move(cmd_vel_stamped_msg));
   } else {
     auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
-    BuildCmdVelMsg(joy_msg, is_msg_valid, cmd_vel_msg.get());
+
+    *cmd_vel_msg = BuildCmdVelMsg(joy_msg, is_msg_valid);
     cmd_vel_pub_->publish(std::move(cmd_vel_msg));
   }
 }
