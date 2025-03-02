@@ -24,7 +24,7 @@
  *
  */
 
-#include "robotone_teleop/robtone_teleop_twist.hpp"
+#include "robotone_teleop/robotone_teleop_twist.hpp"
 
 using namespace robotone::teleop;
 

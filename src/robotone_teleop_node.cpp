@@ -26,7 +26,7 @@
 #include <rclcpp/executors/multi_threaded_executor.hpp>
 #include <rclcpp/rclcpp.hpp>
 
-#include "robotone_teleop/robtone_teleop_twist.hpp"
+#include "robotone_teleop/robotone_teleop_twist.hpp"
 
 int main(int argc, char * argv[])
 {
