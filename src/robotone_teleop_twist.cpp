@@ -59,8 +59,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
         config_.debug.value_to_string().c_str());
     } else {
       RCLCPP_ERROR_EXPRESSION(
-        this->get_logger(),
-        config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
+        this->get_logger(), config_.debug.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
         "Parameter 'debug' is no set");
     }
   } else {
@@ -78,11 +77,22 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'topic_name'");
   }
 
+  // Get the value of "frame_name"
+  if (this->get_parameter("frame_name", config_.frame_name)) {
+    if (config_.frame_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
+      RCLCPP_INFO_EXPRESSION(
+        this->get_logger(), config_.debug.get_value<bool>(), "The frame name is : %s",
+        config_.frame_name.as_string().c_str());
+    }
+  } else {
+    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'frame_name");
+  }
+
   // Get the value of  "enable_button"
   if (this->get_parameter("enable_button", config_.enable_button)) {
     if (config_.enable_button.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
       RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "Enable button set to:(%s)",
+        this->get_logger(), config_.debug.get_value<bool>(), "Enable button set to: %s",
         config_.enable_button.value_to_string().c_str());
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.enable_button.get_value<int>() < 0,
@@ -134,8 +144,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
         this->get_logger(), config_.debug.get_value<bool>(), "Publish stamped twist is set to: %s",
         config_.publish_stamped_twist.value_to_string().c_str());
     } else if ((config_.publish_stamped_twist.get_type() ==
-      rclcpp::ParameterType::PARAMETER_NOT_SET))
-    {
+                rclcpp::ParameterType::PARAMETER_NOT_SET)) {
       RCLCPP_ERROR(this->get_logger(), "Parameter 'publish_stamped_twist' is not set");
     }
   } else {
@@ -300,7 +309,17 @@ void RobotoneTeleopTwist::TopicMonitor()
 
   if (publishers_info.empty()) {
     RCLCPP_WARN(this->get_logger(), "No active publishers on the '%s' topic!", "robotone_joystick");
-    cmd_vel_pub_->publish(std::move(cmd_stop_msg));
+    std::lock_guard<std::mutex> lock(data_mutex_);
+    if (config_.publish_stamped_twist.get_value<bool>()) {
+      auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
+
+      cmd_vel_stamped_msg->header.stamp = this->now();
+      cmd_vel_stamped_msg->header.frame_id = config_.frame_name.as_string().c_str();
+      cmd_vel_stamped_pub_->publish(std::move(cmd_vel_stamped_msg));
+    } else {
+      auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
+      cmd_vel_pub_->publish(std::move(cmd_vel_msg));
+    }
   } else {
     RCLCPP_INFO_EXPRESSION(
       this->get_logger(), config_.debug.get_value<bool>(),
@@ -382,15 +401,14 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
   // Determine the scale maps based on the joystick buttons
   if (
     joy_msg->buttons.size() >
-    static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
-    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>()))
-  {
-    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()] ?
-      config_.linear_high_speed_scale :
-      config_.linear_scale;
-    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()] ?
-      config_.angular_high_speed_scale :
-      config_.angular_scale;
+      static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
+    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>())) {
+    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
+                     ? config_.linear_high_speed_scale
+                     : config_.linear_scale;
+    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
+                      ? config_.angular_high_speed_scale
+                      : config_.angular_scale;
   } else {
     linear_scale = config_.linear_scale;
     angular_scale = config_.angular_scale;
@@ -437,7 +455,7 @@ void RobotoneTeleopTwist::JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy
     auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
 
     cmd_vel_stamped_msg->header.stamp = this->now();
-    cmd_vel_stamped_msg->header.frame_id = config_.frame_name.get_value<std::string>();
+    cmd_vel_stamped_msg->header.frame_id = config_.frame_name.as_string().c_str();
     cmd_vel_stamped_msg->twist = BuildCmdVelMsg(joy_msg, is_msg_valid);
     cmd_vel_stamped_pub_->publish(std::move(cmd_vel_stamped_msg));
   } else {

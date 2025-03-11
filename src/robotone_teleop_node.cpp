@@ -38,7 +38,7 @@ int main(int argc, char * argv[])
   //   std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
 
   std::shared_ptr<rclcpp::Executor> executor =
-    std::make_shared<rclcpp::executors::MultiThreadedExecutor>(rclcpp::ExecutorOptions(), 2);
+    std::make_shared<rclcpp::executors::MultiThreadedExecutor>(rclcpp::ExecutorOptions(), 3);
 
   // Create Teleop node
   auto teleop_twist_node =
