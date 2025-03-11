@@ -75,9 +75,9 @@ public:
     rclcpp::Parameter publish_stamped_twist;
     rclcpp::Parameter frame_name;  ///< Reference frame name for TwistStamped messages.
     std::map<std::string, int64_t>
-      linear_axis;  ///< Mapping of linear movement axes to joystick axes.
+    linear_axis;    ///< Mapping of linear movement axes to joystick axes.
     std::map<std::string, int64_t>
-      angular_axis;  ///< Mapping of angular movement axes to joystick axes.
+    angular_axis;    ///< Mapping of angular movement axes to joystick axes.
     std::map<std::string, double> linear_scale;
     std::map<std::string, double> linear_high_speed_scale;
     std::map<std::string, double> angular_scale;
@@ -123,7 +123,7 @@ private:
 
 public:
   /**
- * @brief Monitors the specified topic for active publishers and sends a stop command if none are 
+ * @brief Monitors the specified topic for active publishers and sends a stop command if none are
  * found.
  *
  * This method checks if there are any active publishers on the topic specified by the
@@ -156,9 +156,9 @@ public:
  * @brief Builds a Twist message based on the joystick input.
  *
  * This method generates a `geometry_msgs::msg::Twist` message by calculating linear
- * and angular velocities from the joystick input (`sensor_msgs::msg::Joy`). It also 
- * adjusts the scaling factors for the velocities based on joystick button presses 
- * (e.g., high speed button). If the joystick message is invalid or the enable button 
+ * and angular velocities from the joystick input (`sensor_msgs::msg::Joy`). It also
+ * adjusts the scaling factors for the velocities based on joystick button presses
+ * (e.g., high speed button). If the joystick message is invalid or the enable button
  * is not pressed, it sets all velocities to zero, effectively stopping the robot.
  *
  * @param joy_msg A shared pointer to the incoming joystick message containing button
