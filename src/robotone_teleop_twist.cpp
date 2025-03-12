@@ -144,7 +144,8 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
         this->get_logger(), config_.debug.get_value<bool>(), "Publish stamped twist is set to: %s",
         config_.publish_stamped_twist.value_to_string().c_str());
     } else if ((config_.publish_stamped_twist.get_type() ==
-                rclcpp::ParameterType::PARAMETER_NOT_SET)) {
+      rclcpp::ParameterType::PARAMETER_NOT_SET))
+    {
       RCLCPP_ERROR(this->get_logger(), "Parameter 'publish_stamped_twist' is not set");
     }
   } else {
@@ -283,7 +284,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 
   // Timer to periodically check the topic for active publishers
   update_timer_ = this->create_wall_timer(
-    std::chrono::milliseconds(200), std::bind(&RobotoneTeleopTwist::TopicMonitor, this));
+    std::chrono::milliseconds(100), std::bind(&RobotoneTeleopTwist::TopicMonitor, this));
   RCLCPP_INFO(this->get_logger(), "Topic Monitor Node Initialized");
 }
 
@@ -401,14 +402,15 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
   // Determine the scale maps based on the joystick buttons
   if (
     joy_msg->buttons.size() >
-      static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
-    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>())) {
-    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
-                     ? config_.linear_high_speed_scale
-                     : config_.linear_scale;
-    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
-                      ? config_.angular_high_speed_scale
-                      : config_.angular_scale;
+    static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
+    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>()))
+  {
+    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()] ?
+      config_.linear_high_speed_scale :
+      config_.linear_scale;
+    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()] ?
+      config_.angular_high_speed_scale :
+      config_.angular_scale;
   } else {
     linear_scale = config_.linear_scale;
     angular_scale = config_.angular_scale;

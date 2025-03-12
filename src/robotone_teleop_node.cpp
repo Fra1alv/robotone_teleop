@@ -33,12 +33,8 @@ int main(int argc, char * argv[])
   // Initialization
   rclcpp::init(argc, argv);
 
-  //TODO Verify if we really need multi thread
-  // std::shared_ptr<rclcpp::Executor> executor =
-  //   std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
-
   std::shared_ptr<rclcpp::Executor> executor =
-    std::make_shared<rclcpp::executors::MultiThreadedExecutor>(rclcpp::ExecutorOptions(), 3);
+    std::make_shared<rclcpp::executors::MultiThreadedExecutor>(rclcpp::ExecutorOptions(), 2);
 
   // Create Teleop node
   auto teleop_twist_node =
