@@ -5,7 +5,7 @@ robotone_teleop_node:
     debug: true
     has_enable_button: True
     enable_button: 2
-    enable_high_speed_button: 5
+    enable_high_speed_button: 0
     publish_stamped_twist: True
     frame_name: "robotone_teleop_node"
     linear_axis: # Left thumb stick vertical
