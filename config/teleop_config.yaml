@@ -1,8 +1,8 @@
 robotone_teleop_node:
   ros__parameters:
-    topic_name: /robotone_cmd_vel
+    topic_name: /cmd_vel
     subscription_name: /robotone_joystick
-    debug: true
+    debug: false
     has_enable_button: True
     enable_button: 2
     enable_high_speed_button: 0

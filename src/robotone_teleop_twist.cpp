@@ -3,25 +3,45 @@
  *
  * This file is part of RobotOne
  *
- * RobotOne is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * RobotOne is free software: you can redistribute it and/or modify it under the terms of the GNU
+ * General Public License as published by the Free Software Foundation, either version 3 of the
+ * License, or (at your option) any later version.
  *
- * RobotOne is distributed in the hope that it will be useful
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * RobotOne is distributed in the hope that it will be useful but WITHOUT ANY WARRANTY; without
+ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License for more details.
  *
- * You should have received a copy of the GNU General Public License
- * along with [Project Name].  If not, see <http://www.gnu.org/licenses/>.
+ * You should have received a copy of the GNU General Public License along with RobotOne. If not,
+ * see <http://www.gnu.org/licenses/>.
  *
  * @file robtone_teleop_twist.cpp
  * @version 0.0.1
  * @date 2025-01-16
- * @note No notes add by developer
- * @brief //TODO Add a genneral description of this code.
+ * @note No notes added by developer
+ * @brief This file implements the `RobotoneTeleopTwist` class, which is responsible for handling
+ * joystick input and converting it into velocity commands for the RobotOne robot. It includes the
+ * following key functionalities:
  *
+ * 1. **Parameter Declaration and Initialization**: Declares and retrieves parameters such as topic
+ *    names, debug mode, button mappings, and scaling factors for linear and angular velocities.
+ *
+ * 2. **Topic Monitoring**: Periodically checks for active publishers on the joystick topic and
+ *    sends stop commands if none are found.
+ *
+ * 3. **Velocity Calculation**: Computes linear and angular velocities based on joystick input,
+ *    axis mappings, and scaling factors.
+ *
+ * 4. **Joystick Callback**: Processes joystick messages, builds velocity commands, and publishes
+ *    them to the appropriate topics.
+ *
+ * 5. **QoS Configuration**: Configures Quality of Service (QoS) settings for the joystick
+ *    subscription and velocity publishers.
+ *
+ * 6. **Debug Logging**: Provides detailed logging for debugging purposes, including parameter
+ *    values and active publishers.
+ *
+ * The file also includes utility methods for velocity calculation and message building, ensuring
+ * modularity and reusability.
  */
 
 #include "robotone_teleop/robotone_teleop_twist.hpp"
@@ -59,7 +79,8 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
         config_.debug.value_to_string().c_str());
     } else {
       RCLCPP_ERROR_EXPRESSION(
-        this->get_logger(), config_.debug.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
+        this->get_logger(),
+        config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
         "Parameter 'debug' is no set");
     }
   } else {
@@ -77,22 +98,11 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'topic_name'");
   }
 
-  // Get the value of "frame_name"
-  if (this->get_parameter("frame_name", config_.frame_name)) {
-    if (config_.frame_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "The frame name is : %s",
-        config_.frame_name.as_string().c_str());
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'frame_name");
-  }
-
   // Get the value of  "enable_button"
   if (this->get_parameter("enable_button", config_.enable_button)) {
     if (config_.enable_button.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
       RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "Enable button set to: %s",
+        this->get_logger(), config_.debug.get_value<bool>(), "Enable button set to:(%s)",
         config_.enable_button.value_to_string().c_str());
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.enable_button.get_value<int>() < 0,
@@ -253,7 +263,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 
   // Get the value of the subscription name
   if (this->get_parameter("subscription_name", config_.subscription_name)) {
-    if (config_.subscription_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
+    if (config_.subscription_name.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
       RCLCPP_INFO_EXPRESSION(
         this->get_logger(), config_.debug.get_value<bool>(), "Subscription name is: %s",
         config_.subscription_name.value_to_string().c_str());
@@ -261,11 +271,6 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   } else {
     RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'subscription_name'");
   }
-
-  // Create QoS Profile for Subscription
-  rclcpp::QoS qos_profile(rclcpp::QoSInitialization::from_rmw(rmw_qos_profile_default));
-  qos_profile.reliability(RMW_QOS_POLICY_RELIABILITY_RELIABLE);
-  qos_profile.durability(RMW_QOS_POLICY_DURABILITY_VOLATILE);
 
   // Setup the teleop twist publisher
   if (this->get_parameter("publish_stamped_twist", config_.publish_stamped_twist)) {
@@ -276,6 +281,11 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
       this->create_publisher<geometry_msgs::msg::Twist>(config_.topic_name.as_string(), 10);
   }
 
+  // Create QoS Profile for Subscription
+  rclcpp::QoS qos_profile(rclcpp::QoSInitialization::from_rmw(rmw_qos_profile_default));
+  qos_profile.reliability(RMW_QOS_POLICY_RELIABILITY_RELIABLE);
+  qos_profile.durability(RMW_QOS_POLICY_DURABILITY_VOLATILE);
+
   // Setup the Joystick subscriber
   joy_sub_ = this->create_subscription<sensor_msgs::msg::Joy>(
     config_.subscription_name.as_string(), qos_profile,
@@ -283,7 +293,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 
   // Timer to periodically check the topic for active publishers
   update_timer_ = this->create_wall_timer(
-    std::chrono::milliseconds(100), std::bind(&RobotoneTeleopTwist::TopicMonitor, this));
+    std::chrono::milliseconds(200), std::bind(&RobotoneTeleopTwist::TopicMonitor, this));
   RCLCPP_INFO(this->get_logger(), "Topic Monitor Node Initialized");
 }
 
@@ -309,22 +319,12 @@ void RobotoneTeleopTwist::TopicMonitor()
 
   if (publishers_info.empty()) {
     RCLCPP_WARN(this->get_logger(), "No active publishers on the '%s' topic!", "robotone_joystick");
-    std::lock_guard<std::mutex> lock(data_mutex_);
-    if (config_.publish_stamped_twist.get_value<bool>()) {
-      auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
-
-      cmd_vel_stamped_msg->header.stamp = this->now();
-      cmd_vel_stamped_msg->header.frame_id = config_.frame_name.as_string().c_str();
-      cmd_vel_stamped_pub_->publish(std::move(cmd_vel_stamped_msg));
-    } else {
-      auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
-      cmd_vel_pub_->publish(std::move(cmd_vel_msg));
-    }
+    cmd_vel_pub_->publish(std::move(cmd_stop_msg));
   } else {
     RCLCPP_INFO_EXPRESSION(
       this->get_logger(), config_.debug.get_value<bool>(),
       "Found %ld active publisher(s) on the topic %s", publishers_info.size(),
-      config_.subscription_name.as_string().c_str());
+      config_.debug.as_string().c_str());
     if (config_.debug.get_value<bool>()) {
       for (const auto & info : publishers_info) {
         RCLCPP_INFO(
@@ -349,15 +349,9 @@ double RobotoneTeleopTwist::CalculateVelocity(
   const std::map<std::string, double> & scale_map, const std::string & fieldname)
 {
   auto axis_it = axis_map.find(fieldname);
-  if (axis_it == axis_map.end()) {
+  if (axis_it == axis_map.end() || axis_it->second < 0) {
     RCLCPP_ERROR(
       this->get_logger(), "CalculateVelocity: Axis '%s' not found or invalid.", fieldname.c_str());
-    return 0.0;
-  }
-
-  if (axis_it->second >= static_cast<int64_t>(joy_msg->axes.size())) {
-    RCLCPP_ERROR(
-      this->get_logger(), "CalculateVelocity: Axis index '%ld' out of range.", axis_it->second);
     return 0.0;
   }
 
@@ -367,9 +361,14 @@ double RobotoneTeleopTwist::CalculateVelocity(
       this->get_logger(), "CalculateVelocity: Scale factor for '%s' not found.", fieldname.c_str());
     return 0.0;
   }
-  
-  if (axis_it->second >= 0){
+
+  try {
     return joy_msg->axes.at(axis_it->second) * scale_map.at(fieldname);
+  } catch (const std::out_of_range & e) {
+    RCLCPP_ERROR(
+      this->get_logger(), "CalculateVelocity: Fieldname '%s' not found in maps.",
+      fieldname.c_str());
+    return 0.0;
   }
 }
 
@@ -419,15 +418,13 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
   if (is_msg_valid && joy_msg->buttons[config_.enable_button.get_value<int>()]) {
     // Calculate linear velocities
     cmd_vel_msg.linear.x = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "x");
-    // TODO: Check if the linear.y and linear.z are necessary
     cmd_vel_msg.linear.y = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "y");
     cmd_vel_msg.linear.z = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "z");
 
     // Calculate angular velocities
-    // TODO: Check if the angular.x and angular.y are necessary
-    // cmd_vel_msg.angular.x = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale,
-    // "roll"); cmd_vel_msg.angular.y =
-    //  CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "pitch");
+    cmd_vel_msg.angular.x = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "roll");
+    cmd_vel_msg.angular.y =
+      CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "pitch");
     cmd_vel_msg.angular.z = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "yaw");
   } else {
     // Stop the robot if joystick input is invalid
@@ -442,6 +439,7 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
   return cmd_vel_msg;
 }
 
+// TODO: Test the connection with /robotone_joystick topic
 /**
  * @brief Callback function that processes joystick input and publishes velocity commands.
  * @param joy_msg Shared pointer to the received joystick message.
@@ -457,7 +455,7 @@ void RobotoneTeleopTwist::JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy
     auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
 
     cmd_vel_stamped_msg->header.stamp = this->now();
-    cmd_vel_stamped_msg->header.frame_id = config_.frame_name.as_string().c_str();
+    cmd_vel_stamped_msg->header.frame_id = config_.frame_name.get_value<std::string>();
     cmd_vel_stamped_msg->twist = BuildCmdVelMsg(joy_msg, is_msg_valid);
     cmd_vel_stamped_pub_->publish(std::move(cmd_vel_stamped_msg));
   } else {
