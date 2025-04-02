@@ -18,27 +18,27 @@
  * @version 0.0.1
  * @date 2025-01-16
  * @note No notes added by developer
- * @brief This file implements the `RobotoneTeleopTwist` class, which is responsible for handling
- * joystick input and converting it into velocity commands for the RobotOne robot. It includes the
- * following key functionalities:
+ * @brief This file implements the `robotone_teleop_twist_node` node, which is responsible for
+ * handling joystick input and converting it into velocity commands for the RobotOne robot. It
+ * includes the following key functionalities:
  *
- * 1. **Parameter Declaration and Initialization**: Declares and retrieves parameters such as topic
- *    names, debug mode, button mappings, and scaling factors for linear and angular velocities.
+ *    1. Parameter Declaration and Initialization: Declares and retrieves parameters such as topic
+ *       names, debug mode, button mappings, and scaling factors for linear and angular velocities.
  *
- * 2. **Topic Monitoring**: Periodically checks for active publishers on the joystick topic and
- *    sends stop commands if none are found.
+ *    2. Topic Monitoring: Periodically checks for active publishers on the joystick topic and
+ *       sends stop commands if none are found.
  *
- * 3. **Velocity Calculation**: Computes linear and angular velocities based on joystick input,
- *    axis mappings, and scaling factors.
+ *    3. Velocity Calculation: Computes linear and angular velocities based on joystick input,
+ *       axis mappings, and scaling factors.
  *
- * 4. **Joystick Callback**: Processes joystick messages, builds velocity commands, and publishes
- *    them to the appropriate topics.
+ *    4. Joystick Callback: Processes joystick messages, builds velocity commands, and publishes
+ *       them to the appropriate topics.
  *
- * 5. **QoS Configuration**: Configures Quality of Service (QoS) settings for the joystick
- *    subscription and velocity publishers.
+ *    5. QoS Configuration: Configures Quality of Service (QoS) settings for the joystick
+ *       subscription and velocity publishers.
  *
- * 6. **Debug Logging**: Provides detailed logging for debugging purposes, including parameter
- *    values and active publishers.
+ *    6. Debug Logging: Provides detailed logging for debugging purposes, including parameter
+ *       values and active publishers.
  *
  * The file also includes utility methods for velocity calculation and message building, ensuring
  * modularity and reusability.
@@ -378,7 +378,6 @@ double RobotoneTeleopTwist::CalculateVelocity(
  * @param joy_msg A shared pointer to the incoming joystick message containing button
  *                states and axis values.
  * @param is_msg_valid A flag indicating whether the joystick message is valid.
- *
  * @return A `geometry_msgs::msg::Twist` message with calculated linear and angular velocities.
  */
 geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
@@ -439,7 +438,6 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
   return cmd_vel_msg;
 }
 
-// TODO: Test the connection with /robotone_joystick topic
 /**
  * @brief Callback function that processes joystick input and publishes velocity commands.
  * @param joy_msg Shared pointer to the received joystick message.

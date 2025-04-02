@@ -20,7 +20,7 @@
  * @version 0.0.1
  * @date 2025-01-16
  * @note No notes add by developer
- * @brief //TODO Comment the function
+ * @brief Teleop twist node for RobotOne project
  *
  */
 #include <rclcpp/executors/multi_threaded_executor.hpp>
