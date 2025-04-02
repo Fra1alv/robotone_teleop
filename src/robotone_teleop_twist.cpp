@@ -303,7 +303,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
  */
 RobotoneTeleopTwist::~RobotoneTeleopTwist()
 {
-  // TODO: Class destructor
+  RCLCPP_INFO(this->get_logger(), "Node %s shutdown", this->get_name());
 }
 
 /**
