@@ -3,9 +3,9 @@
 <package format="3">
   <name>robotone_teleop</name>
   <version>0.0.1</version>
-  <description>TODO: Package description</description>
-  <maintainer email="RobotOne_User@todo.todo">RobotOne_User</maintainer>
-  <license>TODO: License declaration</license>
+  <description>This package provides teleop twist for RobotOne</description>
+  <maintainer email="alonsofra1alv@gmail.com">A. Freire</maintainer>
+  <license>GPL V3.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
