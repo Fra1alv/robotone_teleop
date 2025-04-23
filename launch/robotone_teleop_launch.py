@@ -37,7 +37,7 @@ def generate_launch_description():
         name='robotone_teleop_node',
         output='screen',
         arguments=['--ros-args', '--log-level', logger],
-        remappings=[('/twist', '/robotone_twist')],
+        remappings=[('/twist', '/robotone_twist')], #TODO Verify if we need remapping
         parameters=[config_filepath]
     )
 

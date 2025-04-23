@@ -14,7 +14,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with RobotOne.  If not, see <http://www.gnu.org/licenses/>.
+ * along with RobotOne. If not, see <http://www.gnu.org/licenses/>.
  *
  * @file rootone_teleop_node.cpp
  * @version 0.0.1
