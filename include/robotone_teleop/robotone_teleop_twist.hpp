@@ -132,13 +132,20 @@ public:
    * This method checks if there are any active publishers on the topic specified by the
    * `config_.subscription_name`.
    * If no publishers are found, it publishes a stop command (`Twist` message with zero velocity).
-   * If there are active
-   * publishers, it logs the number of publishers found and, if debug mode is enabled,logs
-   * additional information about the publisher nodes and their message types.
+   * If there are active publishers, it logs the number of publishers found and,if debug mode is
+   * enabled,logs additional information about the publisher nodes and their message types.
+   */
+  void TopicMonitor();
+
+  // TODO: Finish the documentation
+  /**
+   * @brief Calculate the velocity for a specific axis based on joystick input.
    *
-   * @note The topic monitored is the one defined by the `config_.subscription_name`. The message
-   * published in the caseof no active publishers is a `Twist` message with all velocities
-   * set to zero, which can be used to stop the robot.
+   * @param joy_msg
+   * @param axis_map
+   * @param scale_map
+   * @param fieldname
+   * @return double
    */
   double CalculateVelocity(
     const sensor_msgs::msg::Joy::SharedPtr joy_msg, const std::map<std::string, int64_t> & axis_map,
@@ -147,9 +154,8 @@ public:
   /**
    * @brief Callback function that processes joystick input and publishes velocity commands.
    *
-   * This function is triggered whenever a new joystick message is received. It checks if the
-   * enable button index is within bounds and, if configured, determines whether to publish
-   * a stamped or unstamped Twist message based on the joystick input.
+   * It checks if the enable button index is within bounds and, if configured, determines whether
+   * to publish a stamped or unstamped Twist message based on the joystick input.
    *
    * @param joy_msg Shared pointer to the received joystick message.
    */
@@ -164,20 +170,14 @@ public:
    * (e.g., high speed button). If the joystick message is invalid or the enable button
    * is not pressed, it sets all velocities to zero, effectively stopping the robot.
    *
-   * @param joy_msg A shared pointer to the incoming joystick message containing button
-   *                states and axis values.
+   * @param joy_msg Shared pointer to the received joystick message.
+   *
    * @param is_msg_valid A flag indicating whether the joystick message is valid.
    *
    * @return A `geometry_msgs::msg::Twist` message with calculated linear and angular velocities.
    */
   geometry_msgs::msg::Twist BuildCmdVelMsg(
     const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool in_msg_valid);
-
-  /**
-   * @brief
-   *
-   */
-  void TopicMonitor();
 
 private:
   rclcpp::TimerBase::SharedPtr update_timer_;

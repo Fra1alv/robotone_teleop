@@ -375,8 +375,7 @@ double RobotoneTeleopTwist::CalculateVelocity(
 /**
  * @brief Builds a Twist message based on the joystick input.
  *
- * @param joy_msg A shared pointer to the incoming joystick message containing button
- *                states and axis values.
+ * @param joy_msg Shared pointer to the received joystick message.
  * @param is_msg_valid A flag indicating whether the joystick message is valid.
  * @return A `geometry_msgs::msg::Twist` message with calculated linear and angular velocities.
  */
@@ -440,6 +439,7 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
 
 /**
  * @brief Callback function that processes joystick input and publishes velocity commands.
+ *
  * @param joy_msg Shared pointer to the received joystick message.
  */
 
