@@ -324,7 +324,7 @@ void RobotoneTeleopTwist::TopicMonitor()
     RCLCPP_INFO_EXPRESSION(
       this->get_logger(), config_.debug.get_value<bool>(),
       "Found %ld active publisher(s) on the topic %s", publishers_info.size(),
-      config_.debug.as_string().c_str());
+      config_.topic_name.as_string().c_str());
     if (config_.debug.get_value<bool>()) {
       for (const auto & info : publishers_info) {
         RCLCPP_INFO(
@@ -418,13 +418,13 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
   if (is_msg_valid && joy_msg->buttons[config_.enable_button.get_value<int>()]) {
     // Calculate linear velocities
     cmd_vel_msg.linear.x = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "x");
-    cmd_vel_msg.linear.y = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "y");
-    cmd_vel_msg.linear.z = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "z");
+    //cmd_vel_msg.linear.y = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "y");
+    //cmd_vel_msg.linear.z = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "z");
 
     // Calculate angular velocities
-    cmd_vel_msg.angular.x = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "roll");
-    cmd_vel_msg.angular.y =
-      CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "pitch");
+    //cmd_vel_msg.angular.x = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "roll");
+    //cmd_vel_msg.angular.y =
+    // CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "pitch");
     cmd_vel_msg.angular.z = CalculateVelocity(joy_msg, config_.angular_axis, angular_scale, "yaw");
   } else {
     // Stop the robot if joystick input is invalid
