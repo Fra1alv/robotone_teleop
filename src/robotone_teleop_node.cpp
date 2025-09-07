@@ -14,13 +14,13 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with RobotOne.  If not, see <http://www.gnu.org/licenses/>.
+ * along with RobotOne. If not, see <http://www.gnu.org/licenses/>.
  *
  * @file rootone_teleop_node.cpp
  * @version 0.0.1
  * @date 2025-01-16
  * @note No notes add by developer
- * @brief //TODO Comment the function
+ * @brief Teleop twist node for RobotOne project
  *
  */
 #include <rclcpp/executors/multi_threaded_executor.hpp>
@@ -33,12 +33,8 @@ int main(int argc, char * argv[])
   // Initialization
   rclcpp::init(argc, argv);
 
-  //TODO Verify if we really need multi thread
-  // std::shared_ptr<rclcpp::Executor> executor =
-  //   std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
-
   std::shared_ptr<rclcpp::Executor> executor =
-    std::make_shared<rclcpp::executors::MultiThreadedExecutor>(rclcpp::ExecutorOptions(), 3);
+    std::make_shared<rclcpp::executors::MultiThreadedExecutor>(rclcpp::ExecutorOptions(), 2);
 
   // Create Teleop node
   auto teleop_twist_node =
