@@ -70,13 +70,13 @@ public:
 public:
   struct Config
   {
-    rclcpp::Parameter topic_name;
-    rclcpp::Parameter subscription_name;
-    rclcpp::Parameter debug;
-    rclcpp::Parameter enable_button;
-    rclcpp::Parameter enable_high_speed_button;
-    rclcpp::Parameter publish_stamped_twist;
-    rclcpp::Parameter frame_name;  ///< Reference frame name for TwistStamped messages.
+    std::string topic_name;
+    std::string subscription_name;
+    bool debug;
+    int enable_button;
+    int enable_high_speed_button;
+    bool publish_stamped_twist;
+    std::string frame_name;  ///< Reference frame name for TwistStamped messages.
     std::map<std::string, int64_t>
       linear_axis;  ///< Mapping of linear movement axes to joystick axes.
     std::map<std::string, int64_t>

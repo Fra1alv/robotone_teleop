@@ -33,233 +33,42 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
 {
   RCLCPP_INFO(this->get_logger(), "Initializing RobotOne - RobotOne Teleop Twist Node ...");
 
-  // Declare the parameters with no value
-  this->declare_parameter("topic_name", rclcpp::PARAMETER_STRING);
-  this->declare_parameter("subscription_name", rclcpp::PARAMETER_STRING);
-  this->declare_parameter("debug", rclcpp::PARAMETER_BOOL);
-  this->declare_parameter("enable_button", rclcpp::PARAMETER_INTEGER);
-  this->declare_parameter("enable_high_speed_button", rclcpp::PARAMETER_INTEGER);
-  this->declare_parameter("publish_stamped_twist", rclcpp::PARAMETER_BOOL);
-  this->declare_parameter("frame_name", rclcpp::PARAMETER_STRING);
-
-  // For map type parameter we need to declare default values
-  this->declare_parameters("linear_axis", default_linear_map);
-  this->declare_parameters("angular_axis", default_angular_map);
-  this->declare_parameters("linear_scale", scale_default_linear_map);
-  this->declare_parameters("linear_high_speed_scale", scale_default_linear_high);
-  this->declare_parameters("angular_scale", scale_default_angular);
-  this->declare_parameters("angular_high_speed_scale", scale_default_angular_high);
-
-  // Get parameters value
-  //  Get the value of "debug"
-  if (this->get_parameter("debug", config_.debug)) {
-    if (config_.debug.get_type() == rclcpp::ParameterType::PARAMETER_BOOL) {
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "Debug Mode: %s",
-        config_.debug.value_to_string().c_str());
-    } else {
-      RCLCPP_ERROR_EXPRESSION(
-        this->get_logger(), config_.debug.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
-        "Parameter 'debug' is no set");
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'debug'");
+  try {
+    config_.topic_name = this->declare_parameter<std::string>("topic_name", "cmd_vel");
+    config_.subscription_name = this->declare_parameter<std::string>("subscription_name",
+      "robotone_joystick");
+    config_.debug = this->declare_parameter<bool>("debug", false);
+    config_.enable_button = this->declare_parameter<int>("enable_button", 0);
+    config_.enable_high_speed_button = this->declare_parameter<int>("enable_high_speed_button", 1);
+    config_.publish_stamped_twist = this->declare_parameter<bool>("publish_stamped_twist", false);
+    config_.frame_name = this->declare_parameter<std::string>("frame_name", "base_link");
+    config_.linear_axis = this->declare_parameter<std::map<std::string, int64_t>>("linear_axis",
+      default_linear_map);
+    config_.angular_axis = this->declare_parameter<std::map<std::string, int64_t>>("angular_axis",
+      default_angular_map);
+    config_.linear_scale = this->declare_parameter<std::map<std::string, double>>("linear_scale",
+      scale_default_linear_map);
+    config_.linear_high_speed_scale = this->declare_parameter<std::map<std::string,
+        double>>("linear_high_speed_scale", scale_default_linear_high);
+    config_.angular_scale = this->declare_parameter<std::map<std::string, double>>("angular_scale",
+      scale_default_angular);
+    config_.angular_high_speed_scale = this->declare_parameter<std::map<std::string,
+        double>>("angular_high_speed_scale", scale_default_angular_high);
+  } catch (const rclcpp::exceptions::ParameterAlreadyDeclaredException & e) {
+    RCLCPP_ERROR(this->get_logger(), "Parameter already declared: %s", e.what());
+    throw;  // Rethrow the exception to indicate failure in parameter declaration
   }
 
-  // Get the value of "topic_name"
-  if (this->get_parameter("topic_name", config_.topic_name)) {
-    if (config_.topic_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "Topic name is : %s",
-        config_.topic_name.as_string().c_str());
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'topic_name'");
-  }
-
-  // Get the value of "frame_name"
-  if (this->get_parameter("frame_name", config_.frame_name)) {
-    if (config_.frame_name.get_type() == rclcpp::ParameterType::PARAMETER_STRING) {
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "The frame name is : %s",
-        config_.frame_name.as_string().c_str());
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'frame_name");
-  }
-
-  // Get the value of  "enable_button"
-  if (this->get_parameter("enable_button", config_.enable_button)) {
-    if (config_.enable_button.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "Enable button set to: %s",
-        config_.enable_button.value_to_string().c_str());
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.enable_button.get_value<int>() < 0,
-        "Enable button set wrong value (%s), it is going to be set to 0",
-        config_.enable_button.value_to_string().c_str());
-      if (config_.enable_button.get_value<int>() < 0) {
-        this->set_parameters({rclcpp::Parameter("enable_button", 0)});
-        this->get_parameter("enable_button", config_.enable_button);
-      }
-    } else {
-      RCLCPP_ERROR_EXPRESSION(
-        this->get_logger(),
-        config_.enable_button.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
-        "Parameter 'enable_button' is not set");
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'enable_button'");
-  }
-
-  // Get the value of enable_high_button
-  if (this->get_parameter("enable_high_speed_button", config_.enable_high_speed_button)) {
-    if (config_.enable_high_speed_button.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(),
-        "Enable high speed button is set to: %s",
-        config_.enable_high_speed_button.value_to_string().c_str());
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.enable_high_speed_button.get_value<int>() < 0,
-        "Enable high speed button set wrong value (%s), it is going to be set to 1",
-        config_.enable_high_speed_button.value_to_string().c_str());
-      if (config_.enable_high_speed_button.get_value<int>() < 0) {
-        this->set_parameters({rclcpp::Parameter("enable_high_speed_button", 1)});
-        this->get_parameter("enable_high_speed_button", config_.enable_high_speed_button);
-      }
-    } else {
-      RCLCPP_ERROR_EXPRESSION(
-        this->get_logger(),
-        config_.enable_high_speed_button.get_type() == rclcpp::ParameterType::PARAMETER_NOT_SET,
-        "Parameter 'enable_high_speed' is not set");
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'enable_high_speed'");
-  }
-
-  // Get the value of publish_stamped_twist
-  if (this->get_parameter("publish_stamped_twist", config_.publish_stamped_twist)) {
-    if (config_.publish_stamped_twist.get_type() == rclcpp::ParameterType::PARAMETER_BOOL) {
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "Publish stamped twist is set to: %s",
-        config_.publish_stamped_twist.value_to_string().c_str());
-    } else if ((config_.publish_stamped_twist.get_type() ==
-                rclcpp::ParameterType::PARAMETER_NOT_SET)) {
-      RCLCPP_ERROR(this->get_logger(), "Parameter 'publish_stamped_twist' is not set");
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'publish_stamped_twist'");
-  }
-
-  // Get the value of the map type parameters (linear axis)
-  if (this->get_parameters("linear_axis", config_.linear_axis)) {
-    std::vector<std::string> keys = {"x", "y", "z"};
-    for (const auto & k : keys) {
-      if (config_.linear_axis.find(k) != config_.linear_axis.end()) {
-        RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>(), "Linear axis value: %s = %ld",
-          k.c_str(), config_.linear_axis[k]);
-      } else {
-        RCLCPP_ERROR(this->get_logger(), "Linear axis value: missing parameter %s", k.c_str());
-      }
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'linear axis'");
-  }
-
-  // Get the value of the map type parameters (angular axis)
-  if (this->get_parameters("angular_axis", config_.angular_axis)) {
-    std::vector<std::string> keys = {"yaw", "pitch", "roll"};
-    for (const auto & k : keys) {
-      if (config_.angular_axis.find(k) != config_.angular_axis.end()) {
-        RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>(), "Angular axis value: %s = %ld",
-          k.c_str(), config_.angular_axis[k]);
-      } else {
-        RCLCPP_ERROR(this->get_logger(), "Angular axis value: missing parameter %s", k.c_str());
-      }
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'angular_axis'");
-  }
-
-  // Get the value of the map type parameters (linear_scale)
-  if (this->get_parameters("linear_scale", config_.linear_scale)) {
-    std::vector<std::string> keys = {"x", "y", "z"};
-    for (const auto & k : keys) {
-      if (config_.linear_scale.find(k) != config_.linear_scale.end()) {
-        RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>(), "Linear scale value: %s = %.2f",
-          k.c_str(), config_.linear_scale[k]);
-      } else {
-        RCLCPP_ERROR(this->get_logger(), "Linear scale value: missing parameter %s", k.c_str());
-      }
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'linear_scale'");
-  }
-
-  // Get the value of the map type parameters (scale_linear_high)
-  if (this->get_parameters("linear_high_speed_scale", config_.linear_high_speed_scale)) {
-    std::vector<std::string> keys = {"x", "y", "z"};
-    for (const auto & k : keys) {
-      if (config_.linear_high_speed_scale.find(k) != config_.linear_high_speed_scale.end()) {
-        RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>(),
-          "Linear scale high speed value: %s = %.2f", k.c_str(),
-          config_.linear_high_speed_scale[k]);
-      } else {
-        RCLCPP_ERROR(
-          this->get_logger(), "Linear high speed scale value: missing parameter %s", k.c_str());
-      }
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'linear_high_speed_scale'");
-  }
-
-  // Get the value of the map type parameters (angular_scale)
-  if (this->get_parameters("angular_scale", config_.angular_scale)) {
-    std::vector<std::string> keys = {"yaw", "pitch", "roll"};
-    for (const auto & k : keys) {
-      if (config_.angular_scale.find(k) != config_.angular_scale.end()) {
-        RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>(), "Angular scale value: %s = %.2f",
-          k.c_str(), config_.angular_scale[k]);
-      } else {
-        RCLCPP_ERROR(this->get_logger(), "Angular scale value: missing parameter %s", k.c_str());
-      }
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'angular_scale'");
-  }
-
-  // Get the value of the map type parameters (angular_high_speed_scale)
-  if (this->get_parameters("angular_high_speed_scale", config_.angular_high_speed_scale)) {
-    std::vector<std::string> keys = {"yaw", "pitch", "roll"};
-    for (const auto & k : keys) {
-      if (config_.angular_high_speed_scale.find(k) != config_.angular_high_speed_scale.end()) {
-        RCLCPP_INFO_EXPRESSION(
-          this->get_logger(), config_.debug.get_value<bool>(),
-          "Angular scale high speed value: %s = %.2f", k.c_str(),
-          config_.angular_high_speed_scale[k]);
-      } else {
-        RCLCPP_ERROR(
-          this->get_logger(), "Angular scale high speed value: missing parameter %s", k.c_str());
-      }
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'angular_high_speed_scale'");
-  }
-
-  // Get the value of the subscription name
-  if (this->get_parameter("subscription_name", config_.subscription_name)) {
-    if (config_.subscription_name.get_type() == rclcpp::ParameterType::PARAMETER_INTEGER) {
-      RCLCPP_INFO_EXPRESSION(
-        this->get_logger(), config_.debug.get_value<bool>(), "Subscription name is: %s",
-        config_.subscription_name.value_to_string().c_str());
-    }
-  } else {
-    RCLCPP_ERROR(this->get_logger(), "Failed to get parameter 'subscription_name'");
+  if (config_.debug) {
+    RCLCPP_INFO(this->get_logger(), "Debug mode is enabled.");
+    RCLCPP_INFO(this->get_logger(), "Topic name: %s", config_.topic_name.c_str());
+    RCLCPP_INFO(this->get_logger(), "Subscription name: %s", config_.subscription_name.c_str());
+    RCLCPP_INFO(this->get_logger(), "Enable button index: %d", config_.enable_button);
+    RCLCPP_INFO(this->get_logger(), "Enable high-speed button index: %d",
+      config_.enable_high_speed_button);
+    RCLCPP_INFO(this->get_logger(), "Publish stamped twist: %s",
+      config_.publish_stamped_twist ? "true" : "false");
+    RCLCPP_INFO(this->get_logger(), "Frame name: %s", config_.frame_name.c_str());
   }
 
   // Create QoS Profile for Subscription
@@ -270,15 +79,15 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
   // Setup the teleop twist publisher
   if (this->get_parameter("publish_stamped_twist", config_.publish_stamped_twist)) {
     cmd_vel_stamped_pub_ =
-      this->create_publisher<geometry_msgs::msg::TwistStamped>(config_.topic_name.as_string(), 10);
+      this->create_publisher<geometry_msgs::msg::TwistStamped>(config_.topic_name, 10);
   } else {
     cmd_vel_pub_ =
-      this->create_publisher<geometry_msgs::msg::Twist>(config_.topic_name.as_string(), 10);
+      this->create_publisher<geometry_msgs::msg::Twist>(config_.topic_name, 10);
   }
 
   // Setup the Joystick subscriber
   joy_sub_ = this->create_subscription<sensor_msgs::msg::Joy>(
-    config_.subscription_name.as_string(), qos_profile,
+    config_.subscription_name, qos_profile,
     std::bind(&RobotoneTeleopTwist::JoyCallBack, this, std::placeholders::_1));
 
   // Timer to periodically check the topic for active publishers
@@ -303,18 +112,18 @@ RobotoneTeleopTwist::~RobotoneTeleopTwist()
 void RobotoneTeleopTwist::TopicMonitor()
 {
   const auto publishers_info =
-    this->get_publishers_info_by_topic(config_.subscription_name.as_string());
+    this->get_publishers_info_by_topic(config_.subscription_name);
 
   auto cmd_stop_msg = std::make_unique<geometry_msgs::msg::Twist>();
 
   if (publishers_info.empty()) {
     RCLCPP_WARN(this->get_logger(), "No active publishers on the '%s' topic!", "robotone_joystick");
     std::lock_guard<std::mutex> lock(data_mutex_);
-    if (config_.publish_stamped_twist.get_value<bool>()) {
+    if (config_.publish_stamped_twist) {
       auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
 
       cmd_vel_stamped_msg->header.stamp = this->now();
-      cmd_vel_stamped_msg->header.frame_id = config_.frame_name.as_string().c_str();
+      cmd_vel_stamped_msg->header.frame_id = config_.frame_name.c_str();
       cmd_vel_stamped_pub_->publish(std::move(cmd_vel_stamped_msg));
     } else {
       auto cmd_vel_msg = std::make_unique<geometry_msgs::msg::Twist>();
@@ -322,10 +131,10 @@ void RobotoneTeleopTwist::TopicMonitor()
     }
   } else {
     RCLCPP_INFO_EXPRESSION(
-      this->get_logger(), config_.debug.get_value<bool>(),
+      this->get_logger(), config_.debug,
       "Found %ld active publisher(s) on the topic %s", publishers_info.size(),
-      config_.topic_name.as_string().c_str());
-    if (config_.debug.get_value<bool>()) {
+      config_.topic_name.c_str());
+    if (config_.debug) {
       for (const auto & info : publishers_info) {
         RCLCPP_INFO(
           this->get_logger(), "Publisher: Node='%s', Topic Type='%s'", info.node_name().c_str(),
@@ -401,21 +210,22 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
   // Determine the scale maps based on the joystick buttons
   if (
     joy_msg->buttons.size() >
-      static_cast<size_t>(config_.enable_high_speed_button.get_value<int>()) ||
-    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>())) {
-    linear_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
-                     ? config_.linear_high_speed_scale
-                     : config_.linear_scale;
-    angular_scale = joy_msg->buttons[config_.enable_high_speed_button.get_value<int>()]
-                      ? config_.angular_high_speed_scale
-                      : config_.angular_scale;
+    static_cast<size_t>(config_.enable_high_speed_button) ||
+    joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button))
+  {
+    linear_scale = joy_msg->buttons[config_.enable_high_speed_button] ?
+      config_.linear_high_speed_scale :
+      config_.linear_scale;
+    angular_scale = joy_msg->buttons[config_.enable_high_speed_button] ?
+      config_.angular_high_speed_scale :
+      config_.angular_scale;
   } else {
     linear_scale = config_.linear_scale;
     angular_scale = config_.angular_scale;
   }
 
   // Calculate velocities if the joystick message is valid and the enable button is pressed
-  if (is_msg_valid && joy_msg->buttons[config_.enable_button.get_value<int>()]) {
+  if (is_msg_valid && joy_msg->buttons[config_.enable_button]) {
     // Calculate linear velocities
     cmd_vel_msg.linear.x = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "x");
     // cmd_vel_msg.linear.y = CalculateVelocity(joy_msg, config_.linear_axis, linear_scale, "y");
@@ -448,14 +258,14 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
 void RobotoneTeleopTwist::JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy_msg)
 {
   bool is_msg_valid =
-    (joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button.get_value<int>()));
+    (joy_msg->buttons.size() > static_cast<size_t>(config_.enable_button));
 
   std::lock_guard<std::mutex> lock(data_mutex_);
-  if (config_.publish_stamped_twist.get_value<bool>()) {
+  if (config_.publish_stamped_twist) {
     auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
 
     cmd_vel_stamped_msg->header.stamp = this->now();
-    cmd_vel_stamped_msg->header.frame_id = config_.frame_name.as_string().c_str();
+    cmd_vel_stamped_msg->header.frame_id = config_.frame_name.c_str();
     cmd_vel_stamped_msg->twist = BuildCmdVelMsg(joy_msg, is_msg_valid);
     cmd_vel_stamped_pub_->publish(std::move(cmd_vel_stamped_msg));
   } else {
