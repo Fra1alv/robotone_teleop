@@ -17,9 +17,9 @@
  * along with RobotOne. If not, see <http://www.gnu.org/licenses/>.
  *
  * @file robtone_teleop_twist.hpp
- * @version 0.0.1
- * @date 2025-01-16
- * @note No notes add by developer
+ * @version 0.1.0
+ * @date 2026-07-09
+ * @note clean and optimized
  * @brief This class facilitates the conversion of joystick input (sensor_msgs::msg::Joy) into
  * velocity commands (geometry_msgs::msg::Twist or TwistStamped) for controlling a robot. It
  * includes methods for calculating velocities, processing joystick input, and monitoring topics, as
@@ -56,7 +56,7 @@ public:
   /**
    * @brief Construct a new Robotone Teleop Twist object
    *
-   * @param name
+   * @param name Name of ROS2 node
    */
   RobotoneTeleopTwist(const std::string & name);
 
@@ -70,17 +70,17 @@ public:
 public:
   struct Config
   {
-    std::string topic_name;
-    std::string subscription_name;
-    bool debug;
-    int enable_button;
-    int enable_high_speed_button;
-    bool publish_stamped_twist;
-    std::string frame_name;  ///< Reference frame name for TwistStamped messages.
+    std::string topic_name;         ///< Name of the topic to publish teleop twist data.
+    std::string subscription_name;  ///< Name of the topic to subscribe.
+    bool debug;                     ///< Debug flag.
+    int enable_button;              ///< enable button ID.
+    int enable_high_speed_button;   ///< enable high speed button ID.
+    bool publish_stamped_twist;     ///< flag to enable stamped twist message.
+    std::string frame_name;         ///< Reference frame name for TwistStamped messages.
     std::map<std::string, int64_t>
-      linear_axis;  ///< Mapping of linear movement axes to joystick axes.
+    linear_axis;                    ///< Mapping of linear movement axes to joystick axes.
     std::map<std::string, int64_t>
-      angular_axis;  ///< Mapping of angular movement axes to joystick axes.
+    angular_axis;                   ///< Mapping of angular movement axes to joystick axes.
     std::map<std::string, double> linear_scale;
     std::map<std::string, double> linear_high_speed_scale;
     std::map<std::string, double> angular_scale;
@@ -137,7 +137,6 @@ public:
    */
   void TopicMonitor();
 
-  // TODO: Finish the documentation
   /**
    * @brief Calculate the velocity for a specific axis based on joystick input.
    *

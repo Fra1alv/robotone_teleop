@@ -17,9 +17,9 @@
  * along with RobotOne. If not, see <http://www.gnu.org/licenses/>.
  *
  * @file rootone_teleop_node.cpp
- * @version 0.0.1
- * @date 2025-01-16
- * @note No notes add by developer
+ * @version 0.1.0
+ * @date 2026-07-09
+ * @note clean and optimized
  * @brief Teleop twist node for RobotOne project
  *
  */

@@ -17,10 +17,14 @@
  * along with [Project Name].  If not, see <http://www.gnu.org/licenses/>.
  *
  * @file robtone_teleop_twist.cpp
- * @version 0.0.1
- * @date 2025-01-16
- * @note No notes add by developer
- * @brief //TODO Add a genneral description of this code.
+ * @version 0.1.0
+ * @date 2026-07-09
+ * @note clean and optimized
+ * @brief Implementation of the RobotoneTeleopTwist ROS 2 node for joystick teleoperation.
+ * This node translates raw joystick inputs (sensor_msgs/msg/Joy) into scaled
+ * velocity commands (geometry_msgs/msg/Twist or TwistStamped). It features
+ * configurable axis mappings, multi-speed scaling via button modifiers, a
+ * deadman switch, and a watchdog timer to halt the robot if the joy topic disconnects.
  *
  */
 
@@ -42,18 +46,28 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
     config_.enable_high_speed_button = this->declare_parameter<int>("enable_high_speed_button", 1);
     config_.publish_stamped_twist = this->declare_parameter<bool>("publish_stamped_twist", false);
     config_.frame_name = this->declare_parameter<std::string>("frame_name", "base_link");
-    config_.linear_axis = this->declare_parameter<std::map<std::string, int64_t>>("linear_axis",
-      default_linear_map);
-    config_.angular_axis = this->declare_parameter<std::map<std::string, int64_t>>("angular_axis",
-      default_angular_map);
-    config_.linear_scale = this->declare_parameter<std::map<std::string, double>>("linear_scale",
-      scale_default_linear_map);
-    config_.linear_high_speed_scale = this->declare_parameter<std::map<std::string,
-        double>>("linear_high_speed_scale", scale_default_linear_high);
-    config_.angular_scale = this->declare_parameter<std::map<std::string, double>>("angular_scale",
-      scale_default_angular);
-    config_.angular_high_speed_scale = this->declare_parameter<std::map<std::string,
-        double>>("angular_high_speed_scale", scale_default_angular_high);
+
+    for (const auto & [key, value] : default_linear_map) {
+      config_.linear_axis[key] = this->declare_parameter<int64_t>("linear_axis." + key, value);
+    }
+    for (const auto & [key, value] : default_angular_map) {
+      config_.angular_axis[key] = this->declare_parameter<int64_t>("angular_axis." + key, value);
+    }
+    for (const auto & [key, value] : scale_default_linear_map) {
+      config_.linear_scale[key] = this->declare_parameter<double>("linear_scale." + key, value);
+    }
+    for (const auto & [key, value] : scale_default_linear_high) {
+      config_.linear_high_speed_scale[key] =
+        this->declare_parameter<double>("linear_high_speed_scale." + key, value);
+    }
+    for (const auto & [key, value] : scale_default_angular) {
+      config_.angular_scale[key] = this->declare_parameter<double>("angular_scale." + key, value);
+    }
+    for (const auto & [key, value] : scale_default_angular_high) {
+      config_.angular_high_speed_scale[key] =
+        this->declare_parameter<double>("angular_high_speed_scale." + key, value);
+    }
+
   } catch (const rclcpp::exceptions::ParameterAlreadyDeclaredException & e) {
     RCLCPP_ERROR(this->get_logger(), "Parameter already declared: %s", e.what());
     throw;  // Rethrow the exception to indicate failure in parameter declaration
@@ -102,7 +116,7 @@ RobotoneTeleopTwist::RobotoneTeleopTwist(const std::string & name)
  */
 RobotoneTeleopTwist::~RobotoneTeleopTwist()
 {
-  // TODO: Class destructor
+  RCLCPP_INFO(this->get_logger(), "Node %s is shuntdown", this->get_name());
 }
 
 /**
@@ -117,7 +131,8 @@ void RobotoneTeleopTwist::TopicMonitor()
   auto cmd_stop_msg = std::make_unique<geometry_msgs::msg::Twist>();
 
   if (publishers_info.empty()) {
-    RCLCPP_WARN(this->get_logger(), "No active publishers on the '%s' topic!", "robotone_joystick");
+    RCLCPP_WARN(this->get_logger(), "No active publishers on the '%s' topic!",
+      config_.subscription_name.c_str());
     std::lock_guard<std::mutex> lock(data_mutex_);
     if (config_.publish_stamped_twist) {
       auto cmd_vel_stamped_msg = std::make_unique<geometry_msgs::msg::TwistStamped>();
@@ -130,11 +145,10 @@ void RobotoneTeleopTwist::TopicMonitor()
       cmd_vel_pub_->publish(std::move(cmd_vel_msg));
     }
   } else {
-    RCLCPP_INFO_EXPRESSION(
-      this->get_logger(), config_.debug,
-      "Found %ld active publisher(s) on the topic %s", publishers_info.size(),
-      config_.topic_name.c_str());
     if (config_.debug) {
+      RCLCPP_INFO(this->get_logger(), "Found %ld active publisher(s) on the topic %s",
+        publishers_info.size(), config_.subscription_name.c_str());
+
       for (const auto & info : publishers_info) {
         RCLCPP_INFO(
           this->get_logger(), "Publisher: Node='%s', Topic Type='%s'", info.node_name().c_str(),
@@ -249,7 +263,6 @@ geometry_msgs::msg::Twist RobotoneTeleopTwist::BuildCmdVelMsg(
   return cmd_vel_msg;
 }
 
-// TODO: Test the connection with /robotone_joystick topic
 /**
  * @brief Callback function that processes joystick input and publishes velocity commands.
  * @param joy_msg Shared pointer to the received joystick message.
