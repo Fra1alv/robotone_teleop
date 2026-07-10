@@ -89,7 +89,6 @@ robotone_teleop_node:
    ```bash
    ros2 node list
    ```
-   TODO: Verify the node name, test the node  
    Note: you must to find the node robotone_teleop_node
 3. List topics published by a node:
     ```bash
@@ -112,7 +111,7 @@ robotone_teleop/
 │   └── robotone_teleop_launch.py
 ├── src/                                #Source code
 │   └── robotone_teleop_node.hpp
-│       └── robotone_teleop,cpp           
+│   └── robotone_teleop,cpp           
 ├── CMakeLists.txt
 ├── LICENSE
 ├── package.xml                         # ROS2 package manifest
