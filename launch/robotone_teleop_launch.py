@@ -42,7 +42,7 @@ def generate_launch_description():
         # the teleop node would publish to /cmd_vel, which may not be the expected topic for the controller, 
         # leading to a lack of response from the robot. 
         remappings=[('/cmd_vel', '/diff_drive_controller/cmd_vel')], 
-        parameters=[config_filepath]
+        parameters=[LaunchConfiguration('config_path')]
     )
 
     # Add the node to the launch description
