@@ -3,9 +3,9 @@
 <package format="3">
   <name>robotone_teleop</name>
   <version>0.1.0</version>
-  <description>This package provides teleop twist for RobotOne</description>
+  <description>Turns the gamepad messages into velocity commands for RobotOne</description>
   <maintainer email="alonsofra1alv@gmail.com">A. Freire</maintainer>
-  <license>GPL V3.0</license>
+  <license>GPL-3.0-or-later</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
@@ -15,6 +15,7 @@
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

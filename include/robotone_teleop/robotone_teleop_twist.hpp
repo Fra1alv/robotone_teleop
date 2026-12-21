@@ -16,23 +16,25 @@
  * You should have received a copy of the GNU General Public License
  * along with RobotOne. If not, see <http://www.gnu.org/licenses/>.
  *
- * @file robtone_teleop_twist.hpp
+ * @file robotone_teleop_twist.hpp
  * @version 0.1.0
  * @date 2026-07-09
  * @note clean and optimized
- * @brief This class facilitates the conversion of joystick input (sensor_msgs::msg::Joy) into
- * velocity commands (geometry_msgs::msg::Twist or TwistStamped) for controlling a robot. It
- * includes methods for calculating velocities, processing joystick input, and monitoring topics, as
- * well as configuration structures for mapping joystick axes and scaling factors.
+ * @brief This header defines the ROS 2 node RobotoneTeleopTwist. It turns gamepad messages
+ * (sensor_msgs::msg::Joy) into velocity commands (geometry_msgs::msg::Twist or TwistStamped):
+ * one axis drives, one turns, an enable button must be held, and a second button switches to
+ * the high speed. Without gamepad messages it sends stop commands.
  *
  */
 
-#ifndef ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
-#define ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
+
+#ifndef ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST_HPP_
+#define ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST_HPP_
+
+#include <string>
 
 #include <geometry_msgs/msg/twist.hpp>
 #include <geometry_msgs/msg/twist_stamped.hpp>
-#include <mutex>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joy.hpp>
 
@@ -46,19 +48,21 @@ namespace robotone
 namespace teleop
 {
 /**
- * @brief Class to implement of a joy message to velocity message
+ * @brief Turns gamepad messages into velocity commands.
  *
+ * Every gamepad message gives one command. While no message arrives for half a second, a
+ * timer sends stop commands instead, so that the robot never keeps an old command.
  */
 class RobotoneTeleopTwist : public rclcpp::Node
-
 {
 public:
   /**
    * @brief Construct a new Robotone Teleop Twist object
    *
    * @param name Name of ROS2 node
+   * @throws std::invalid_argument when a setting makes no sense.
    */
-  RobotoneTeleopTwist(const std::string & name);
+  explicit RobotoneTeleopTwist(const std::string & name);
 
   /**
    * @brief Destroy the Robotone Teleop Twist object
@@ -70,128 +74,76 @@ public:
 public:
   struct Config
   {
-    std::string topic_name;         ///< Name of the topic to publish teleop twist data.
-    std::string subscription_name;  ///< Name of the topic to subscribe.
-    bool debug;                     ///< Debug flag.
-    int enable_button;              ///< enable button ID.
-    int enable_high_speed_button;   ///< enable high speed button ID.
-    bool publish_stamped_twist;     ///< flag to enable stamped twist message.
-    std::string frame_name;         ///< Reference frame name for TwistStamped messages.
-    std::map<std::string, int64_t>
-    linear_axis;                    ///< Mapping of linear movement axes to joystick axes.
-    std::map<std::string, int64_t>
-    angular_axis;                   ///< Mapping of angular movement axes to joystick axes.
-    std::map<std::string, double> linear_scale;
-    std::map<std::string, double> linear_high_speed_scale;
-    std::map<std::string, double> angular_scale;
-    std::map<std::string, double> angular_high_speed_scale;
-  };
-
-private:
-  const std::map<std::string, int64_t> default_linear_map{
-    {"x", 5L},
-    {"y", -1L},
-    {"z", -1L},
-  };
-
-  const std::map<std::string, int64_t> default_angular_map{
-    {"yaw", 2L},
-    {"pitch", -1L},
-    {"roll", -1L},
-  };
-
-  const std::map<std::string, double> scale_default_linear_map{
-    {"x", 1.0},
-    {"y", 0.0},
-    {"z", 0.0},
-  };
-
-  const std::map<std::string, double> scale_default_linear_high{
-    {"x", 0.5},
-    {"y", 0.0},
-    {"z", 0.0},
-  };
-
-  const std::map<std::string, double> scale_default_angular{
-    {"yaw", 0.5},
-    {"pitch", 0.0},
-    {"roll", 0.0},
-  };
-
-  const std::map<std::string, double> scale_default_angular_high{
-    {"yaw", 1.0},
-    {"pitch", 0.0},
-    {"roll", 0.0},
+    std::string topic_name;           ///< Name of the topic to publish teleop twist data.
+    std::string subscription_name;    ///< Name of the topic to subscribe.
+    bool debug;                       ///< Print the settings at start and the publishers.
+    int enable_button;                ///< Button that must be held to drive.
+    int enable_high_speed_button;     ///< Button for the high speed; -1: there is none.
+    bool publish_stamped_twist;       ///< TwistStamped (true) or Twist (false).
+    int linear_axis;                  ///< Gamepad axis for driving forward and back.
+    int angular_axis;                 ///< Gamepad axis for turning.
+    double linear_scale;              ///< m/s at full stick.
+    double linear_high_speed_scale;   ///< m/s at full stick with the high speed button.
+    double angular_scale;             ///< rad/s at full stick.
+    double angular_high_speed_scale;  ///< rad/s at full stick with the high speed button.
   };
 
 public:
   /**
-   * @brief Monitors the specified topic for active publishers and sends a stop command if none are
-   * found.
+   * @brief Sends a stop command while no gamepad messages arrive.
    *
-   * This method checks if there are any active publishers on the topic specified by the
-   * `config_.subscription_name`.
-   * If no publishers are found, it publishes a stop command (`Twist` message with zero velocity).
-   * If there are active publishers, it logs the number of publishers found and,if debug mode is
-   * enabled,logs additional information about the publisher nodes and their message types.
+   * Runs every 200 ms. When the last gamepad message is older than half a second, or none came
+   * yet, it publishes a command with zero velocity and warns every few seconds. This covers a
+   * joystick node that is not running and one that runs but is silent, e.g. because the gamepad
+   * was unplugged with the stick pushed. In debug mode it lists the publishers of the topic.
    */
   void TopicMonitor();
 
   /**
-   * @brief Calculate the velocity for a specific axis based on joystick input.
+   * @brief The velocities for one gamepad message. No node needed: plain arithmetic.
    *
-   * @param joy_msg
-   * @param axis_map
-   * @param scale_map
-   * @param fieldname
-   * @return double
+   * While the enable button is held, the linear and angular velocity are the values of the two
+   * configured axes times the normal or the high speed scale. All velocities are zero when the
+   * enable button is not pressed or does not exist on this gamepad. An axis the gamepad does
+   * not have gives zero for that velocity.
+   *
+   * @param joy_msg The gamepad message.
+   * @param config The settings.
+   * @return The velocities to send.
    */
-  double CalculateVelocity(
-    const sensor_msgs::msg::Joy::SharedPtr joy_msg, const std::map<std::string, int64_t> & axis_map,
-    const std::map<std::string, double> & scale_map, const std::string & fieldname);
+  static geometry_msgs::msg::Twist ComputeTwist(
+    const sensor_msgs::msg::Joy & joy_msg, const Config & config);
 
   /**
    * @brief Callback function that processes joystick input and publishes velocity commands.
-   *
-   * It checks if the enable button index is within bounds and, if configured, determines whether
-   * to publish a stamped or unstamped Twist message based on the joystick input.
    *
    * @param joy_msg Shared pointer to the received joystick message.
    */
   void JoyCallBack(const sensor_msgs::msg::Joy::SharedPtr joy_msg);
 
   /**
-   * @brief Builds a Twist message based on the joystick input.
+   * @brief Publish one command, stamped or not as the settings say.
    *
-   * This method generates a `geometry_msgs::msg::Twist` message by calculating linear
-   * and angular velocities from the joystick input (`sensor_msgs::msg::Joy`). It also
-   * adjusts the scaling factors for the velocities based on joystick button presses
-   * (e.g., high speed button). If the joystick message is invalid or the enable button
-   * is not pressed, it sets all velocities to zero, effectively stopping the robot.
-   *
-   * @param joy_msg Shared pointer to the received joystick message.
-   *
-   * @param is_msg_valid A flag indicating whether the joystick message is valid.
-   *
-   * @return A `geometry_msgs::msg::Twist` message with calculated linear and angular velocities.
+   * @param cmd_vel The velocities to send.
    */
-  geometry_msgs::msg::Twist BuildCmdVelMsg(
-    const sensor_msgs::msg::Joy::SharedPtr & joy_msg, const bool in_msg_valid);
+  void PublishCommand(const geometry_msgs::msg::Twist & cmd_vel);
 
 private:
   rclcpp::TimerBase::SharedPtr update_timer_;
 
-  std::mutex data_mutex_;
+  rclcpp::Clock steady_clock_{RCL_STEADY_TIME};  ///< For the age of the last gamepad message.
+  rclcpp::Time last_joy_;                        ///< When the last gamepad message came.
+  bool joy_seen_{false};                         ///< A gamepad message came since the start.
 
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_vel_pub_;
   rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr cmd_vel_stamped_pub_;
   rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_sub_;
 
-  Config config_;  //< Configuration object to store parameters.
+  Config config_;  ///< Configuration object to store parameters.
 };
 
 }  // end namespace teleop
 
 }  // end namespace robotone
 
-#endif  // ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST__HPP_
+#endif  // ROBOTONE_TELEOP__ROBOTONE_TELEOP_TWIST_HPP_

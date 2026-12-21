@@ -1,3 +1,5 @@
+"""Turn the gamepad messages into velocity commands. Runs on the PC, next to the joystick."""
+
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
@@ -27,21 +29,20 @@ def generate_launch_description():
             name='log_level',
             default_value='info',
             description='Logging level (info or debug)'
-            )
+        )
     ])
 
     # Define the teleop node with remappings and parameters
+    # The remapping only acts when topic_name is /cmd_vel, as in the package's own settings
+    # file: then the commands go straight to the wheel controller. With the real-robot settings
+    # the topic is /cmd_vel_joy, which the cmd_vel_arbiter on the robot reads.
     teleop_node = Node(
         package='robotone_teleop',
         executable='robotone_teleop_node',
         name='robotone_teleop_node',
         output='screen',
         arguments=['--ros-args', '--log-level', logger],
-        ##//NOTE: The remapping is necessary to ensure that the teleop node publishes to the 
-        # correct topic that the diff_drive_controller is subscribed to. Without this remapping, 
-        # the teleop node would publish to /cmd_vel, which may not be the expected topic for the controller, 
-        # leading to a lack of response from the robot. 
-        remappings=[('/cmd_vel', '/diff_drive_controller/cmd_vel')], 
+        remappings=[('/cmd_vel', '/diff_drive_controller/cmd_vel')],
         parameters=[LaunchConfiguration('config_path')]
     )
 

@@ -1,132 +1,123 @@
-# RobotOne Teleop Twist Package
+# robotone_teleop
 
-TODO: Edit to fit teleop package
+Turns the gamepad messages on `/robotone_joystick` into velocity commands for the robot. The left
+stick drives and turns, but only while the enable button is held.
 
+It runs on the PC, next to `robotone_joystick`, which reads the gamepad. ROS 2 Jazzy, C++.
 
-- [RobotOne Teleop Twist Package](#robotone-teleop-twist-package)
-  - [Overview](#overview)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Configuration](#configuration)
-  - [Usage](#usage)
-  - [Directory Structure](#directory-structure)
-  - [Contributing](#contributing)
-  - [License](#license)
-  - [Contact](#contact)
+## Driving
 
+| Control | What |
+|---|---|
+| Hold **X** (button 2) | The robot follows the stick |
+| Left stick up, down (axis 1) | Forward, back |
+| Left stick left, right (axis 0) | Turn left, right |
+| **X** and **A** (button 0) together | High speed |
+| Let go of X | Stop |
 
-## Overview
-The `robotone_teleop_twist` is a ROS2 package that provides Joystick state. It enables users to interact with the robot using an Xbox controller for operation and testing. This package runs only on Linux system.
+The command is the stick value (-1 to 1) times the speed of the settings file. Only forward/back
+and turning are ever sent; the robot cannot drive sideways.
 
-Key features include:
-- Create Teleop Node 
-- Subscribes to a Joystick message (sensor_msgs/msg/joy)
-- Publishes a twist message ()
-- Configurable joystick interface
-- Topic Monitoring
-  
-## Prerequisites
-Ensure the following dependencies are installed:
-- ROS2 (Humble or above)
-- Python 3
-- TODO: How can we run the node with generic ros2 node?
-## Installation
+## Use
 
-1. Clone the repository into your ROS2 workspace:
-   ```bash
-   cd ~/ros2_ws/src
-   git clone https://github.com/fra1alv/robotone_teleop.git
-   ```
+For the real robot you do not start it alone. On the PC, this starts the gamepad, the teleop and
+RViz together, with the real-robot speeds:
 
-2. Build the workspace:
-   ```bash
-   cd ~/ros2_ws
-   colcon build
-   source install/setup.bash
-   ```
-
-3. Verify the installation by listing available ROS2 packages:
-   ```bash
-   ros2 pkg list | grep robotone_teleop_twist
-   ```
-## Configuration
-FIXME Fix the questions marks
-The `robotone_teleop_twist` package uses a configuration file to setup ????? then publishes it twist meassage. The default configuration file is located at `config/teleop_config.yaml`.
-
-You can customize the parameters by editing this file:
-```yaml
-robotone_teleop_node:
-  ros__parameters:
-    topic_name: /robotone_cmd_vel
-    subscription_name: /robotone_joystick
-    debug: false
-    has_enable_button: True
-    enable_button: 2
-    enable_high_speed_button: 0
-    publish_stamped_twist: True
-    frame_name: "robotone_teleop_node"
-    linear_axis: # Left thumb stick vertical
-      x: 1
-    linear_scale:
-      x: 0.7
-    linear_high_speed_scale:
-      x: 1.5
-    angular_axis: # Left thumb stick horizontal
-      yaw: 0
-    angular_scale:
-      yaw: 0.4
-    angular_high_speed_scale:
-      yaw: 0.8
-
+```bash
+ros2 launch robotone_hardware robotone_remote_launch.py rviz:=true
 ```
-## Usage
 
-1. Launch the Teleop node:
-   ```bash
-   ros2 launch robotone_teleop joystick_teleop_launch.py
-   ```
-2. Verify the node list
-   ```bash
-   ros2 node list
-   ```
-   Note: you must to find the node robotone_teleop_node
-3. List topics published by a node:
-    ```bash
-    ros2 node info /robotone_teleop_node
-4. Listen to the topic
-   ```bash
-   ros2 topic echo /robotone_teleop
-   ```
-   Note: Topic name can be set on the config file
+Alone:
 
-## Directory Structure
+```bash
+ros2 launch robotone_teleop robotone_teleop_launch.py
+ros2 launch robotone_teleop robotone_teleop_launch.py config_path:=/path/to/settings.yaml
+```
+
+| Launch argument | Default | Meaning |
+|---|---|---|
+| `config_path` | `config/teleop_config.yaml` | Another settings file |
+| `log_level` | `info` | `debug` for more messages |
+
+## Two settings files
+
+| File | Used by | Topic | Speeds at full stick |
+|---|---|---|---|
+| `robotone_hardware/config/robotone_teleop.yaml` | The launch files of `robotone_hardware` (PC and robot) | `/cmd_vel_joy` | 0.18 m/s, high 0.35 m/s |
+| `config/teleop_config.yaml` in this package | This launch file alone, and the old gazebo launch | `/cmd_vel` | 0.7 m/s, high 1.5 m/s |
+
+On the real robot the commands go to `/cmd_vel_joy`. The `cmd_vel_arbiter` on the robot reads them
+and decides between the gamepad and the navigation.
+
+With the package's own file the topic is `/cmd_vel`, and the launch file sends that straight to the
+wheel controller (`/diff_drive_controller/cmd_vel`). Do not use it together with the arbiter: the
+controller must have one sender only.
+
+## Settings
+
+| Setting | Real robot | Meaning |
+|---|---|---|
+| `topic_name` | `/cmd_vel_joy` | Topic of the commands |
+| `subscription_name` | `/robotone_joystick` | Topic of the gamepad messages |
+| `enable_button` | `2` (X) | Button that must be held to drive |
+| `enable_high_speed_button` | `0` (A) | Button for the high speed. `-1`: no high speed |
+| `linear_axis.x` | `1` | Gamepad axis for forward and back |
+| `angular_axis.yaw` | `0` | Gamepad axis for turning |
+| `linear_scale.x` | `0.18` | m/s at full stick |
+| `linear_high_speed_scale.x` | `0.35` | m/s at full stick with the high speed button |
+| `angular_scale.yaw` | `0.35` | rad/s at full stick |
+| `angular_high_speed_scale.yaw` | `0.8` | rad/s at full stick with the high speed button |
+| `publish_stamped_twist` | `true` | `TwistStamped` (true) or `Twist` (false). The wheel controller needs `true` |
+| `debug` | `false` | Print the settings at start and who publishes the gamepad topic |
+
+The stamped command always carries the frame `base_link`: the velocities are those of the robot's
+body. A negative scale turns the direction around. The wheel controller limits the robot to 0.35 m/s, so
+a larger scale only makes the stick reach full speed early.
+
+The node refuses to start, and says which setting is wrong, when the enable button is missing or
+negative, when both buttons are the same, when an axis number is negative, or when a value is of
+the wrong kind (`2.0` where `2` is expected). Without a settings file it uses the gamepad layout
+and the slow speeds of the real robot.
+
+## What stops the robot
+
+- **X let go:** every gamepad message without X gives a stop command.
+- **No gamepad messages for half a second:** the node sends stop commands, 5 times a second, until
+  messages come back. This covers a joystick node that is not running and a gamepad that was
+  unplugged with the stick pushed. It prints `No gamepad messages on ...: sending stop` every
+  5 seconds.
+- **This node itself gone** (PC off, Wi-Fi lost): nothing can be sent. Then the arbiter and the
+  wheel controller on the robot stop him after their own half second.
+
+If the settings name an axis or the enable button that the gamepad does not have, the node says so
+every 5 seconds and that part stays at zero.
+
+## Files
+
 ```plaintext
 robotone_teleop/
-├── config/                             # Configuration files
-│   └── teleop_config.yaml
-├── include/                            # header files
-│   └── robotone_teleop/
-│       └── robotone_teleop_twist.hpp/
-├── launch/                             # Launch files
-│   └── robotone_teleop_launch.py
-├── src/                                #Source code
-│   └── robotone_teleop_node.hpp
-│   └── robotone_teleop,cpp           
+├── config/teleop_config.yaml                          # Settings for this package alone
+├── include/robotone_teleop/robotone_teleop_twist.hpp  # The node's class
+├── launch/robotone_teleop_launch.py                   # Starts the node with a settings file
+├── src/robotone_teleop_twist.cpp                      # Gamepad message to command, stop timer
+├── src/robotone_teleop_node.cpp                       # main()
+├── test/test_compute_twist.cpp                        # Test of the arithmetic
 ├── CMakeLists.txt
-├── LICENSE
-├── package.xml                         # ROS2 package manifest
-└── README.md                           
+└── package.xml
 ```
-## Contributing
-Contributions are welcome! Please follow these steps:
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Submit a pull request with a detailed description of your changes.
+
+## Build and check
+
+In the workspace folder:
+
+```bash
+colcon build --packages-select robotone_teleop
+colcon test --packages-select robotone_teleop && colcon test-result --verbose
+```
+
+The tests check the arithmetic from gamepad message to velocities and the code style. They need
+neither a gamepad nor a robot.
 
 ## License
-This project is licensed under the [GPLv3 License](/LICENSE).
 
-## Contact
-For support or questions, feel free to reach out:
-- Email: alonsofra1alv@gmail.com
-- GitHub: [Fra1alv](https://github.com/fra1alv)
+GPL-3.0-or-later, see [LICENSE](LICENSE).

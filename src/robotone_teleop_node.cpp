@@ -16,14 +16,16 @@
  * You should have received a copy of the GNU General Public License
  * along with RobotOne. If not, see <http://www.gnu.org/licenses/>.
  *
- * @file rootone_teleop_node.cpp
+ * @file robotone_teleop_node.cpp
  * @version 0.1.0
  * @date 2026-07-09
  * @note clean and optimized
  * @brief Teleop twist node for RobotOne project
  *
  */
-#include <rclcpp/executors/multi_threaded_executor.hpp>
+#include <exception>
+#include <memory>
+
 #include <rclcpp/rclcpp.hpp>
 
 #include "robotone_teleop/robotone_teleop_twist.hpp"
@@ -33,16 +35,24 @@ int main(int argc, char * argv[])
   // Initialization
   rclcpp::init(argc, argv);
 
-  std::shared_ptr<rclcpp::Executor> executor =
-    std::make_shared<rclcpp::executors::MultiThreadedExecutor>(rclcpp::ExecutorOptions(), 2);
+  // A wrong setting ends the node here with one clear line, not with a crash
+  try {
+    // One thread is enough: the gamepad callback and the timer never run at the same time
+    std::shared_ptr<rclcpp::Executor> executor =
+      std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
 
-  // Create Teleop node
-  auto teleop_twist_node =
-    std::make_shared<robotone::teleop::RobotoneTeleopTwist>("robotone_teleop_twist_node");
+    // Create Teleop node. The name is the one the settings files are written for.
+    auto teleop_twist_node =
+      std::make_shared<robotone::teleop::RobotoneTeleopTwist>("robotone_teleop_node");
 
-  // Run node
-  executor->add_node(teleop_twist_node);
-  executor->spin();
+    // Run node
+    executor->add_node(teleop_twist_node);
+    executor->spin();
+  } catch (const std::exception & e) {
+    RCLCPP_FATAL(rclcpp::get_logger("robotone_teleop_node"), "%s", e.what());
+    rclcpp::shutdown();
+    return 1;
+  }
 
   rclcpp::shutdown();
   return 0;

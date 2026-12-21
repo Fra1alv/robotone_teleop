@@ -7,21 +7,13 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(rclcpp_components REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 
 add_executable(robotone_teleop_node
   src/robotone_teleop_node.cpp
   src/robotone_teleop_twist.cpp)
-
-include_directories(
-  include
-)
 
 ament_target_dependencies(
   robotone_teleop_node
@@ -31,14 +23,12 @@ ament_target_dependencies(
 )
 
 target_include_directories(robotone_teleop_node PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}include>
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
-
 
 install(DIRECTORY config
   DESTINATION share/${PROJECT_NAME}
 )
-
 
 # install the launch directory
 install(DIRECTORY launch
@@ -46,21 +36,25 @@ install(DIRECTORY launch
 )
 
 install(TARGETS
-robotone_teleop_node
+  robotone_teleop_node
   DESTINATION lib/${PROJECT_NAME}
 )
 
-
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
-  # the following line skips the linter which checks for copyrights
-  # comment the line when a copyright and license is added to all source files
+  # The copyright check is skipped: it does not recognise the wording of the GPL
+  # headers in these files, and it wants a header in the launch file too.
   set(ament_cmake_copyright_FOUND TRUE)
-  # the following line skips cpplint (only works in a git repo)
-  # comment the line when this package is in a git repo and when
-  # a copyright and license is added to all source files
-  set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+
+  # The arithmetic from gamepad message to velocities
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_compute_twist
+    test/test_compute_twist.cpp
+    src/robotone_teleop_twist.cpp)
+  target_include_directories(test_compute_twist PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  ament_target_dependencies(test_compute_twist rclcpp sensor_msgs geometry_msgs)
 endif()
 
 ament_package()
